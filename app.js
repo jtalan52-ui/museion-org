@@ -51,12 +51,12 @@
     function pages() {
         const p = document.body && document.body.dataset.page, $ = id => document.getElementById(id);
         if (p == 'login') {
-            const u = me(load()); if (u) return location.replace(home(u)); let f = null; try { f = sessionStorage.getItem(FL); sessionStorage.removeItem(FL) } catch (e) { } if (f) $('ok').textContent = f;
-            $('rs').onclick = e => { e.preventDefault(); try { localStorage.removeItem(K); sessionStorage.clear() } catch (x) { } window.name = ''; $('le').textContent = ''; $('ok').textContent = 'Demo data reset. Log in with admin / admin123.' };
-            $('lf').onsubmit = e => { e.preventDefault(); $('le').textContent = ''; const r = login($('u').value, $('p').value); if (r.err) $('le').textContent = r.err; else location.href = home(r.user) }
+            const u = me(load()); if (u) return location.replace(home(u)); let f = null; try { f = sessionStorage.getItem(FL); sessionStorage.removeItem(FL) } catch (e) { } if (f && $('ok')) $('ok').textContent = f;
+            const lf = $('lf'); if (lf) lf.onsubmit = e => { e.preventDefault(); const le = $('le'); if (le) le.textContent = ''; const r = login($('u').value, $('p').value); if (r.err) { if (le) le.textContent = r.err } else location.href = home(r.user) };
+            const rs = $('rs'); if (rs) rs.onclick = e => { e.preventDefault(); try { localStorage.removeItem(K); sessionStorage.clear() } catch (x) { } window.name = ''; const le = $('le'); if (le) le.textContent = ''; const ok = $('ok'); if (ok) ok.textContent = 'Demo data reset. Log in with admin / admin123.' };
         }
         if (p == 'signup') {
-            $('sf').onsubmit = e => {
+            const sf = $('sf'); if (sf) sf.onsubmit = e => {
                 e.preventDefault(); $('se').textContent = ''; if ($('sp').value !== $('sc').value) return $('se').textContent = 'Passwords do not match.';
                 const r = signup($('fn').value, $('su').value.trim(), $('sp').value); if (r.err) return $('se').textContent = r.err; try { sessionStorage.setItem(FL, r.msg) } catch (e) { } location.href = 'login.html'
             }
