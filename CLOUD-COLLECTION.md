@@ -1,6 +1,6 @@
 # MUSEION shared workspace
 
-The default website routes now open `cloud.html`, a shared workspace backed by the museum-inventory Supabase project. Sign in with a Supabase email/password, not the old local demo username. New self-service accounts are Researchers; Supabase email confirmation may be required. An existing active Administrator may edit roles and statuses in People. Password reset uses Supabase Auth's configured email service and redirect allowlist.
+The site uses the original separate login and signup pages, backed by Supabase. Sign in with a username and password; existing users may also sign in with their Supabase email. Signup collects a username and an email address for confirmation and recovery. The old demo passwords are not Supabase accounts. New self-service accounts are Researchers; Supabase email confirmation may be required. An existing active Administrator may edit roles and statuses in People. Password reset uses Supabase Auth's configured email service and redirect allowlist.
 
 ## Shared data and realtime
 
@@ -17,5 +17,7 @@ The previous dashboard is retained under `legacy-demo/` and explicitly labelled 
 ## Testing and deployment
 
 Run `npm ci` and `npm test`. The automated interface/realtime tests use a simulated Supabase client; the SQL role and approval checks can be run within rolled-back transactions. A real two-session end-to-end test requires two actual Supabase user sessions and browser access to the project; no credentials should be placed in the repository. Serve via `python3 -m http.server 8000 --bind 0.0.0.0` for local preview.
+
+The `username-login` Edge Function resolves usernames server-side and delegates password checking to Supabase Auth; it does not expose email addresses or service-role keys to browsers. A per-username throttle helps limit guessing. The environment must provide the standard Supabase Edge Function URL, anon key and service-role key secrets.
 
 `vendor/supabase.js` is the MIT-licensed browser bundle of Supabase JS 2.120.0; the license is included alongside it. The separate, historical `app.js` and `legacy-demo` remain solely for local-demo data access and are not used by the shared workspace.

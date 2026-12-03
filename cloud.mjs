@@ -1,8 +1,6 @@
-import { createClient } from './vendor/supabase.js';
+import { client } from './supabase-client.mjs';
 import { planImport } from './cloud-data.mjs';
 
-// This public key identifies the project; database RLS enforces permissions.
-const client = createClient('https://hejydtznwsxbhyipdpjc.supabase.co', 'sb_publishable_f4IxBOEcs-ZMJ1A9zeh4Hg_PAkQiJ6H');
 const $ = id => document.getElementById(id);
 const editable = role => ['Administrator', 'Registrar', 'Curator', 'Conservator', 'Museum Staff'].includes(role);
 let profile = null, user = null, objects = [], equipment = [], requests = [], people = [], plan = null;
@@ -129,26 +127,10 @@ async function syncAccount() {
     showTab('collection'); await refreshData(); if (profile && current === generation) subscribe();
   } catch (error) { message('', errorText(error)); }
 }
-$('login').addEventListener('submit', async e => {
-  e.preventDefault(); if (busy) return; busy = true; message('Signing in…');
-  try { const { error } = await client.auth.signInWithPassword({ email: $('email').value.trim(), password: $('password').value }); if (error) throw error; $('password').value = ''; message('Signed in.'); await syncAccount(); }
-  catch (error) { message('', errorText(error)); } finally { busy = false; }
-});
-$('signup').addEventListener('submit', async e => {
-  e.preventDefault(); if (busy) return; busy = true; message('Creating account…');
-  try {
-    const { data, error } = await client.auth.signUp({ email: $('signup-email').value.trim(), password: $('signup-password').value, options: { data: { full_name: $('signup-name').value.trim() }, emailRedirectTo: new URL('cloud.html', location.href).href } });
-    if (error) throw error; $('signup-password').value = '';
-    if (data.session) { message('Account created.'); await syncAccount(); } else message('If this address can be registered, check your email for a confirmation link before signing in.');
-  } catch (error) { message('', errorText(error)); } finally { busy = false; }
-});
-$('reset').addEventListener('submit', async e => {
-  e.preventDefault(); try { const { error } = await client.auth.resetPasswordForEmail($('reset-email').value.trim(), { redirectTo: new URL('cloud.html', location.href).href }); if (error) throw error; message('If an account exists, check your email for a reset link.'); } catch (error) { message('', errorText(error)); }
-});
 $('update-password').addEventListener('submit', async e => {
-  e.preventDefault(); try { const { error } = await client.auth.updateUser({ password: $('new-password').value }); if (error) throw error; $('new-password').value = ''; recovering = false; await client.auth.signOut(); $('recovery').hidden = true; await stopWorkspace(); message('Password updated. Sign in with your new password.'); } catch (error) { message('', errorText(error)); }
+  e.preventDefault(); try { const { error } = await client.auth.updateUser({ password: $('new-password').value }); if (error) throw error; $('new-password').value = ''; recovering = false; await client.auth.signOut(); $('recovery').hidden = true; await stopWorkspace(); try { sessionStorage.setItem('museion_auth_message', 'Password updated. Sign in with your new password.'); } catch (_) {} location.assign('login.html'); } catch (error) { message('', errorText(error)); }
 });
-$('signout').addEventListener('click', async () => { const { error } = await client.auth.signOut(); if (error) message('', errorText(error)); else { await stopWorkspace(); message('Signed out.'); } });
+$('signout').addEventListener('click', async () => { const { error } = await client.auth.signOut(); if (error) message('', errorText(error)); else { await stopWorkspace(); location.assign('login.html'); } });
 $('refresh').addEventListener('click', async () => { await refreshData(); });
 document.addEventListener('visibilitychange', () => { if (!document.hidden) scheduleRefresh(); });
 function resetObjectForm() { $('object-form').reset(); $('edit-object-id').value = ''; $('edit-object-version').value = ''; $('object-id').readOnly = false; $('object-form-title').textContent = 'Add collection object'; $('object-submit').textContent = profile?.role === 'Administrator' ? 'Add object' : 'Submit request'; }
@@ -228,5 +210,4 @@ client.auth.onAuthStateChange((event) => {
   if (event === 'PASSWORD_RECOVERY') recovering = true;
   if (['SIGNED_IN','SIGNED_OUT','PASSWORD_RECOVERY'].includes(event)) setTimeout(() => { if (!busy || event === 'PASSWORD_RECOVERY') syncAccount(); }, 0);
 });
-if (location.hash === '#signup') $('signup').closest('details').open = true;
 syncAccount();
