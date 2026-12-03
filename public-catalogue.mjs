@@ -1,4 +1,4 @@
-import { client } from './supabase-client.mjs';
+import { client, PROJECT_URL } from './supabase-client.mjs';
 
 const $ = id => document.getElementById(id);
 const grid = $('objects'), state = $('state'), search = $('search'), locationFilter = $('location');
@@ -20,6 +20,7 @@ function render() {
   for(const object of filtered){
     const article=document.createElement('article');article.className='card';
     const visual=document.createElement('div');visual.className='visual';visual.setAttribute('aria-hidden','true');visual.innerHTML=icon;
+    if(object.photo_available&&/^[0-9a-f-]{36}$/i.test(object.public_id)){const img=document.createElement('img');img.src=`${PROJECT_URL}/functions/v1/public-object-photo?item=${encodeURIComponent(object.public_id)}`;img.alt='';img.loading='lazy';img.referrerPolicy='no-referrer';img.onerror=()=>img.remove();visual.append(img);}
     const body=document.createElement('div');body.className='card-body';
     const label=document.createElement('div');label.className='card-label';label.textContent='Collection object';
     const name=document.createElement('h3');name.textContent=object.public_name;

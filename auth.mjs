@@ -41,14 +41,14 @@ if (page === 'signup') {
     if ($('sp').value !== $('sc').value) { feedback('', 'Passwords do not match.'); return; }
     busy = true; feedback('Creating your account…');
     try {
-      const { data, error } = await client.auth.signUp({ email: $('email').value.trim(), password: $('sp').value, options: { data: { full_name: name, username }, emailRedirectTo: new URL('login.html', location.href).href } });
+      const { data, error } = await client.auth.signUp({ email: $('email').value.trim(), password: $('sp').value, options: { data: { full_name: name, username, requested_role: $('requested-role').value }, emailRedirectTo: new URL('login.html', location.href).href } });
       if (error) {
         if (/database error|unexpected_failure/i.test(`${error.message} ${error.code || ''}`)) throw new Error('Unable to create the account. The username may already be taken; try another username.');
         throw error;
       }
       $('sp').value = ''; $('sc').value = '';
       if (data.session) { await goToDashboard(); return; }
-      feedback('If this address can be registered, check your email for a confirmation link. Then log in with your username.');
+      feedback('If this address can be registered, check your email for a confirmation link. Then log in with your username. Curator and Collection Manager requests require administrator approval.');
     } catch (error) { feedback('', errorText(error)); } finally { busy = false; }
   };
 }

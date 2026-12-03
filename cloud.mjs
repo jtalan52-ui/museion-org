@@ -2,7 +2,7 @@ import { client } from './supabase-client.mjs';
 import { planImport } from './cloud-data.mjs';
 
 const $ = id => document.getElementById(id);
-const editable = role => ['Administrator', 'Registrar', 'Curator', 'Conservator', 'Museum Staff'].includes(role);
+const editable = role => ['Administrator', 'Registrar', 'Curator', 'Collection Manager', 'Conservator', 'Museum Staff'].includes(role);
 let profile = null, user = null, objects = [], equipment = [], requests = [], people = [], plan = null;
 let channel = null, timer = null, debounce = null, generation = 0, loading = false, pendingRefresh = false, busy = false, recovering = false;
 function message(text = '', error = '') { $('message').textContent = text; $('error').textContent = error; }
@@ -188,7 +188,7 @@ async function markRequest(request, status) {
   } catch (error) { message('', errorText(error)); }
 }
 async function editPerson(person) {
-  const roles = ['Administrator','Registrar','Curator','Conservator','Museum Staff','Researcher'];
+  const roles = ['Administrator','Registrar','Curator','Collection Manager','Conservator','Museum Staff','Researcher'];
   const role = prompt(`Role for ${person.full_name || person.email}:\n${roles.join(', ')}`, person.role); if (role === null) return;
   if (!roles.includes(role.trim())) { message('', 'Invalid role.'); return; }
   const status = prompt('Status: Active, Invited, or Suspended', person.status); if (status === null) return;

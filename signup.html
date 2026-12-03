@@ -544,6 +544,7 @@
       title="Letters, numbers and underscores only" autocomplete="username">
     <label for="email">Email</label><input id="email" type="email" required autocomplete="email">
     <p class="hint">Used to confirm your account and recover your password.</p>
+    <label for="requested-role">What would you like to do?</label><select id="requested-role" aria-describedby="role-help"><option value="Researcher">User / Researcher</option><option value="Curator">Curator</option><option value="Collection Manager">Collection Manager</option></select><p class="hint" id="role-help">Curator and Collection Manager access requires administrator approval. Until approved, you can use the system as a Researcher.</p>
     <label for="sp">Password</label><input id="sp" type="password" required minlength="6" autocomplete="new-password">
     <label for="sc">Confirm password</label><input id="sc" type="password" required autocomplete="new-password">
     <label class="show-pw" style="display:flex;gap:.4rem;align-items:center;margin-top:.4rem;font-weight:400"><input
@@ -559,6 +560,6 @@
     document.getElementById('sf').onsubmit = function (e) { e.preventDefault(); document.getElementById('se').textContent = 'Sign-up could not load. Please refresh the page.'; };
     document.getElementById('spt').addEventListener('change', function (e) { var t = e.target.checked ? 'text' : 'password'; document.getElementById('sp').type = t; document.getElementById('sc').type = t; });
   </script>
-  <script type="module" src="auth.mjs?v=1"></script>
+  <script type="module" src="auth.mjs?v=2"></script>
 </body>
 </html>
