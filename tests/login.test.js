@@ -1,18 +1,11 @@
-const { test } = require('node:test');
-const assert = require('node:assert/strict');
-const fs = require('node:fs');
-
-test('all public entry points reach the shared Supabase workspace, not the old local demo', () => {
-  for (const file of ['index.html','login.html','signup.html','admin.html','inventory.html']) {
-    const html = fs.readFileSync(file, 'utf8');
-    assert.match(html, /location\.replace\('cloud\.html(?:#signup)?'\)/);
-    assert.doesNotMatch(html, /src="app\.js/);
-  }
+const { test } = require('node:test'); const assert = require('node:assert/strict'); const fs = require('node:fs');
+test('the original login and signup pages are distinct and use Supabase auth', () => {
+  const login=fs.readFileSync('login.html','utf8'), signup=fs.readFileSync('signup.html','utf8'), cloud=fs.readFileSync('cloud.html','utf8');
+  assert.match(login, /<form class="login" id="lf">/); assert.match(login, /Username/); assert.match(login, /href="signup.html"/);
+  assert.match(signup, /<form class="login" id="sf">/); assert.match(signup, /id="su"/); assert.match(signup, /type="email"/);
+  assert.match(login, /auth\.mjs/); assert.match(signup, /auth\.mjs/); assert.doesNotMatch(login, /admin123/);
+  assert.doesNotMatch(cloud, /id="signup"/); assert.match(cloud, /href="login.html"/);
 });
-test('shared workspace offers real sign-in and clearly labels archived data', () => {
-  const html = fs.readFileSync('cloud.html', 'utf8');
-  assert.match(html, /id="login"/);
-  assert.match(html, /id="signup"/);
-  assert.match(html, /archived browser-only demo/);
-  assert.doesNotMatch(html, /admin123/);
+test('administrator and inventory links still reach the shared workspace', () => {
+  for (const file of ['admin.html','inventory.html']) assert.match(fs.readFileSync(file,'utf8'), /location\.replace\('cloud\.html'\)/);
 });

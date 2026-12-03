@@ -12,10 +12,7 @@
 <main>
   <p id="message" class="status" role="status" aria-live="polite"></p><p id="error" class="error" role="alert"></p>
   <section id="signin" class="card">
-    <h1>Welcome to MUSEION</h1><p class="muted">Sign in with your museum account. The old browser-only demo usernames do not work here.</p>
-    <form id="login"><label for="email">Email</label><input id="email" type="email" autocomplete="username" required><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required><div><button>Sign in</button></div></form>
-    <details><summary>Create an account</summary><p>New accounts have researcher access. Confirm your email if requested.</p><form id="signup"><label for="signup-name">Full name</label><input id="signup-name" required autocomplete="name"><label for="signup-email">Email</label><input id="signup-email" type="email" required autocomplete="email"><label for="signup-password">Password</label><input id="signup-password" type="password" minlength="6" required autocomplete="new-password"><div><button>Create account</button></div></form></details>
-    <details><summary>Forgot password?</summary><form id="reset"><label for="reset-email">Account email</label><input id="reset-email" type="email" required><div><button>Send reset link</button></div></form></details>
+    <h1>Sign in required</h1><p>Please <a href="login.html">log in</a> to open the museum workspace, or <a href="signup.html">create an account</a>.</p>
   </section>
   <section id="recovery" class="card" hidden><h1>Set a new password</h1><form id="update-password"><label for="new-password">New password</label><input type="password" id="new-password" minlength="6" autocomplete="new-password" required><div><button>Update password</button></div></form></section>
   <section id="workspace" hidden>
@@ -30,5 +27,5 @@
     <section class="card panel" id="panel-import" hidden><h1>Import browser collection objects</h1><p class="notice">Review the list carefully; it may include demo objects. Only collection objects are imported—not accounts, passwords, equipment, requests or reports. Existing cloud IDs are skipped and browser data is never deleted. <a href="legacy-demo/index.html">Open archived browser-only demo</a>.</p><button id="preview" class="secondary">Review browser objects</button><div id="import-review" hidden><p id="import-summary"></p><pre id="import-details"></pre><label><input id="confirm-import" type="checkbox" style="width:auto"> I reviewed the list and want to import the listed objects.</label><button id="import" disabled>Import listed objects</button></div></section>
   </section>
 </main>
-<script type="module" src="cloud.mjs?v=3"></script>
+<script type="module" src="cloud.mjs?v=4"></script>
 </body></html>
