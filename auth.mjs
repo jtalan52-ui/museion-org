@@ -41,7 +41,7 @@ if (page === 'signup') {
     if ($('sp').value !== $('sc').value) { feedback('', 'Passwords do not match.'); return; }
     busy = true; feedback('Creating your account…');
     try {
-      const { data, error } = await client.auth.signUp({ email: $('email').value.trim(), password: $('sp').value, options: { data: { full_name: name, username }, emailRedirectTo: new URL('cloud.html', location.href).href } });
+      const { data, error } = await client.auth.signUp({ email: $('email').value.trim(), password: $('sp').value, options: { data: { full_name: name, username }, emailRedirectTo: new URL('login.html', location.href).href } });
       if (error) {
         if (/database error|unexpected_failure/i.test(`${error.message} ${error.code || ''}`)) throw new Error('Unable to create the account. The username may already be taken; try another username.');
         throw error;

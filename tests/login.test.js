@@ -6,6 +6,11 @@ test('the original login and signup pages are distinct and use Supabase auth', (
   assert.match(login, /auth\.mjs/); assert.match(signup, /auth\.mjs/); assert.doesNotMatch(login, /admin123/);
   assert.doesNotMatch(cloud, /id="signup"/); assert.match(cloud, /href="login.html"/);
 });
-test('administrator and inventory links still reach the shared workspace', () => {
-  for (const file of ['admin.html','inventory.html']) assert.match(fs.readFileSync(file,'utf8'), /location\.replace\('cloud\.html'\)/);
+test('administrator and inventory use their restored layouts and shared dashboard module', () => {
+  for (const [file, page] of [['admin.html','admin'], ['inventory.html','inventory']]) {
+    const html = fs.readFileSync(file,'utf8');
+    assert.match(html, new RegExp(`data-dashboard="${page}"`));
+    assert.match(html, /dashboard\.mjs/);
+    assert.doesNotMatch(html, /src="app\.js/);
+  }
 });

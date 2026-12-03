@@ -124,7 +124,7 @@ async function syncAccount() {
     if (result.error) throw result.error;
     if (!result.data || result.data.status !== 'Active') { await stopWorkspace(); throw new Error('Your museum profile is missing or inactive. Contact an administrator.'); }
     user = signedIn; profile = result.data; $('signin').hidden = true; $('recovery').hidden = true; $('workspace').hidden = false;
-    showTab('collection'); await refreshData(); if (profile && current === generation) subscribe();
+    showTab(location.hash === '#import' && profile.role === 'Administrator' ? 'import' : 'collection'); await refreshData(); if (profile && current === generation) subscribe();
   } catch (error) { message('', errorText(error)); }
 }
 $('update-password').addEventListener('submit', async e => {
