@@ -10,9 +10,17 @@ The site uses the original separate login and signup pages, backed by Supabase. 
 - The app listens to Supabase Realtime changes for objects, equipment, profiles and requests and refetches under the user's RLS permissions. A visible indicator reports subscription failure; polling every 30 seconds and refresh on returning to the tab provide a fallback. Other newly published history tables are not currently displayed in this workspace.
 - SQL migrations in `supabase/migrations/` have already been applied to the museum-inventory project. Equipment/location/category/history policies now require an active profile to read and an Administrator to write. The client uses only the project's public publishable key, never the service-role key.
 
+## Dashboard limitations
+
+- The screens retain the older navigation and context, but do not recreate demo-only data. Loan and conservation requests are shared requests; approval changes their status only and does not create a movement, loan or treatment. The current screens do not show the separate movement/condition history tables.
+- Report entries are shared metadata; CSV downloads reflect current objects, not a saved historical snapshot. Loan and conservation exports are filtered by object status. Unsupported older report types cannot be downloaded.
+- The audit screen reads existing audit records, but the application does not currently guarantee complete audit logging. Backup status and two-factor enforcement are not managed here.
+- Role permissions are enforced by RLS. The profile's collection-access value is informational and does **not** restrict object visibility by collection. Do not use it to grant or limit sensitive data access.
+- Inviting a user creates an invited profile but does not send email; the person must sign up using the invited email. The app does not clear existing records or browser storage.
+
 ## Browser-only demo and import
 
-The previous dashboard is retained under `legacy-demo/` and explicitly labelled as an archived, browser-only demo; it is not connected to the shared system. Existing local storage is not deleted. An administrator may review and import `museion_v2` collection objects from the same browser and origin, without overwriting existing IDs. The list may contain seeded demo items. The tool does **not** migrate browser-only accounts, passwords, requests, reports, equipment, settings or all dashboard features. Those need separate review and migration; the new workspace is not yet a feature-for-feature replacement for reports, audit logs, loans, conservation screens or historical views in the archived demo.
+The original dashboard layouts have been restored in `admin.html` and `inventory.html`, backed by the shared Supabase data in `dashboard.mjs`. The archived browser-only reference remains under `legacy-demo/` and is not connected to the shared system. Existing local storage is not deleted. An administrator may review and import `museion_v2` collection objects from the same browser and origin, without overwriting existing IDs. The list may contain seeded demo items. The tool does **not** migrate browser-only accounts, passwords, requests, reports, equipment or settings; those need separate review and migration. From the admin object inventory, choose “Import browser records” to open the reviewed import flow. The browser source is retained.
 
 ## Testing and deployment
 
