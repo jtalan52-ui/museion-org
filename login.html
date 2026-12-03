@@ -556,7 +556,14 @@
     </details>
   </form>
 
-  <script src="app.js"></script>
+  <script>
+    // Keep the form from silently reloading if the main script cannot load or start.
+    document.getElementById('lf').onsubmit = function (e) {
+      e.preventDefault();
+      document.getElementById('le').textContent = 'Sign-in could not load. Please refresh the page and try again.';
+    };
+  </script>
+  <script src="app.js?v=2"></script>
   <script>
     document.querySelectorAll('[data-toggle]').forEach(function (c) {
       c.addEventListener('change', function () { document.getElementById(c.dataset.toggle).type = c.checked ? 'text' : 'password'; });
