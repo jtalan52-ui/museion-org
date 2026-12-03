@@ -6,7 +6,7 @@ const wait=()=>new Promise(r=>setTimeout(r,50));
 async function setup(rows=[],fail=false) {
   const html=readFileSync('index.html','utf8').replace(/<script type="module"[^>]*><\/script>/,'');
   const dom=new JSDOM(html,{url:'https://example.test/index.html',runScripts:'dangerously'}), w=dom.window;
-  let calls=0;w.client={rpc(name){assert.equal(name,'public_collection');calls++;return {order(){return this},async range(a,b){return fail?{data:null,error:{message:'network'}}:{data:rows.slice(a,b+1),error:null}}}}};
+  let calls=0;w.PROJECT_URL='https://project.example';w.client={rpc(name){assert.equal(name,'public_collection');calls++;return {order(){return this},async range(a,b){return fail?{data:null,error:{message:'network'}}:{data:rows.slice(a,b+1),error:null}}}}};
   w.eval(readFileSync('public-catalogue.mjs','utf8').replace(/^import .*;\n/gm,''));await wait();
   return {w,d:w.document,calls:()=>calls,close:()=>w.close()};
 }
