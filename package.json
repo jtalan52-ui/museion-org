@@ -1,0 +1,6 @@
+{
+  "name": "museion-org",
+  "private": true,
+  "scripts": {"test": "node --test tests/*.test.*"},
+  "devDependencies": {"jsdom": "26.1.0"}
+}

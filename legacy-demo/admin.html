@@ -1,0 +1,1166 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Museion Admin</title>
+    <style>
+        :root {
+            color-scheme: light
+        }
+
+        :root {
+            --bg: #f4f5f1;
+            --card: #fff;
+            --line: #e3e6df;
+            --ink: #1b2a22;
+            --muted: #6b7a71;
+            --green: #1f4a38;
+            --side: #14382b;
+            --sage: #dfe8dc;
+            --ok: #1f6b45;
+            --okbg: #dcefe3;
+            --warn: #9a6a14;
+            --warnbg: #f7e9cf;
+            --bad: #a33a3a;
+            --badbg: #f6dcdc;
+            --info: #44536b;
+            --infobg: #e4e8f0
+        }
+
+        * {
+            box-sizing: border-box
+        }
+
+        body {
+            margin: 0;
+            font: 14px/1.45 "Segoe UI", Inter, Helvetica, Arial, sans-serif;
+            color: var(--ink);
+            background: var(--bg)
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none
+        }
+
+        :focus-visible {
+            outline: 2px solid var(--green);
+            outline-offset: 2px
+        }
+
+        .app {
+            display: grid;
+            grid-template-columns: 220px 1fr;
+            min-height: 100vh
+        }
+
+        .side {
+            background: var(--side);
+            color: #cfe0d6;
+            padding: 16px 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            position: sticky;
+            top: 0;
+            height: 100vh
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #fff;
+            font-weight: 700;
+            letter-spacing: .12em;
+            padding: 4px 8px 14px
+        }
+
+        .brand i {
+            width: 22px;
+            height: 22px;
+            border-radius: 6px;
+            background: #2f7a58;
+            display: grid;
+            place-items: center
+        }
+
+        .sec {
+            font-size: 10px;
+            letter-spacing: .1em;
+            color: #8fb1a1;
+            padding: 12px 8px 4px
+        }
+
+        .nav a {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 10px;
+            border-radius: 8px;
+            color: #cfe0d6
+        }
+
+        .nav a:hover,
+        .nav a.on {
+            background: #ffffff1c;
+            color: #fff
+        }
+
+        .ic {
+            width: 16px;
+            height: 16px;
+            flex: none
+        }
+
+        .tip {
+            margin-top: auto;
+            background: #ffffff12;
+            border-radius: 10px;
+            padding: 12px;
+            font-size: 12px
+        }
+
+        .tip b {
+            display: block;
+            color: #fff;
+            margin-bottom: 2px
+        }
+
+        .tip a {
+            color: #9fd3b6;
+            display: block;
+            margin-top: 6px
+        }
+
+        .me {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            padding: 10px 8px 0;
+            border-top: 1px solid #ffffff22;
+            margin-top: 10px;
+            font-size: 12px
+        }
+
+        .me b {
+            display: block;
+            color: #fff
+        }
+
+        .av {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: #2f7a58;
+            color: #fff;
+            display: grid;
+            place-items: center;
+            font-size: 11px;
+            font-weight: 700;
+            flex: none
+        }
+
+        .top {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 10px 28px;
+            background: #fffffff2;
+            border-bottom: 1px solid var(--line);
+            position: sticky;
+            top: 0;
+            z-index: 5
+        }
+
+        .ws {
+            border-right: 1px solid var(--line);
+            padding-right: 16px
+        }
+
+        .ws b {
+            display: block
+        }
+
+        .ws small {
+            color: var(--muted)
+        }
+
+        .srch {
+            flex: 1;
+            max-width: 420px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            padding: 6px 10px;
+            background: #fff;
+            color: var(--muted)
+        }
+
+        .srch input {
+            border: 0;
+            outline: 0;
+            flex: 1;
+            font: inherit;
+            background: none
+        }
+
+        .top .r {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-left: auto
+        }
+
+        main {
+            padding: 22px 28px 40px;
+            max-width: 1180px
+        }
+
+        .eye {
+            font-size: 10px;
+            letter-spacing: .1em;
+            color: var(--muted);
+            text-transform: uppercase
+        }
+
+        .head {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            gap: 16px;
+            margin: 4px 0 18px;
+            flex-wrap: wrap
+        }
+
+        h1 {
+            font-size: 26px;
+            margin: 2px 0;
+            letter-spacing: -.02em
+        }
+
+        h2 {
+            font-size: 15px;
+            margin: 0
+        }
+
+        .sub {
+            color: var(--muted);
+            margin: 0
+        }
+
+        .btns {
+            display: flex;
+            gap: 8px
+        }
+
+        .btn {
+            border: 1px solid var(--line);
+            background: #fff;
+            border-radius: 8px;
+            padding: 7px 14px;
+            font: inherit;
+            font-weight: 600;
+            cursor: pointer;
+            color: var(--ink)
+        }
+
+        .btn.pri {
+            background: var(--green);
+            border-color: var(--green);
+            color: #fff
+        }
+
+        .btn.sm {
+            padding: 4px 12px;
+            font-size: 12px
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 14px;
+            margin-bottom: 16px
+        }
+
+        .card,
+        .stat {
+            background: var(--card);
+            border: 1px solid var(--line);
+            border-radius: 12px
+        }
+
+        .stat {
+            padding: 14px 16px
+        }
+
+        .stat span {
+            color: var(--muted);
+            font-size: 12px
+        }
+
+        .stat b {
+            display: block;
+            font-size: 26px;
+            letter-spacing: -.02em;
+            margin: 2px 0
+        }
+
+        .stat small {
+            color: var(--muted);
+            font-size: 11.5px
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1.7fr 1fr;
+            gap: 16px;
+            margin-bottom: 16px
+        }
+
+        .grid.eq {
+            grid-template-columns: 1fr 1fr 1fr
+        }
+
+        .grid.two {
+            grid-template-columns: 1fr 1fr
+        }
+
+        .panel {
+            padding: 16px
+        }
+
+        .ph {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px
+        }
+
+        .ph a {
+            color: var(--green);
+            font-size: 12px;
+            font-weight: 600
+        }
+
+        .panel>p {
+            color: var(--muted);
+            margin: -6px 0 10px
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse
+        }
+
+        th {
+            text-align: left;
+            font-size: 11px;
+            color: var(--muted);
+            font-weight: 600;
+            padding: 8px 6px;
+            border-bottom: 1px solid var(--line)
+        }
+
+        td {
+            padding: 10px 6px;
+            border-bottom: 1px solid var(--line)
+        }
+
+        tr:last-child td {
+            border-bottom: 0
+        }
+
+        td small {
+            display: block;
+            color: var(--muted);
+            font-size: 11.5px
+        }
+
+        .tw {
+            overflow-x: auto
+        }
+
+        .pill {
+            display: inline-block;
+            padding: 2px 10px;
+            border-radius: 99px;
+            font-size: 11.5px;
+            font-weight: 600;
+            white-space: nowrap
+        }
+
+        .ok {
+            background: var(--okbg);
+            color: var(--ok)
+        }
+
+        .warn {
+            background: var(--warnbg);
+            color: var(--warn)
+        }
+
+        .bad {
+            background: var(--badbg);
+            color: var(--bad)
+        }
+
+        .info {
+            background: var(--infobg);
+            color: var(--info)
+        }
+
+        .neu {
+            background: #eceee9;
+            color: var(--muted)
+        }
+
+        .row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            padding: 11px 0;
+            border-bottom: 1px solid var(--line)
+        }
+
+        .row:last-child {
+            border-bottom: 0
+        }
+
+        .row small {
+            display: block;
+            color: var(--muted);
+            font-size: 11.5px
+        }
+
+        .row.sel {
+            background: #f1f6ef;
+            margin: 0 -16px;
+            padding: 11px 16px
+        }
+
+        .tools {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 10px;
+            flex-wrap: wrap
+        }
+
+        .tools input,
+        .tools select {
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            padding: 7px 10px;
+            font: inherit;
+            background: #fff
+        }
+
+        .tools input {
+            flex: 1;
+            min-width: 180px
+        }
+
+        .bars {
+            display: flex;
+            align-items: flex-end;
+            gap: 14px;
+            height: 170px;
+            margin: 12px 0 6px
+        }
+
+        .bars div {
+            flex: 1;
+            background: #b9cdb8;
+            border-radius: 6px 6px 0 0;
+            position: relative;
+            text-align: center
+        }
+
+        .bars div.hi {
+            background: var(--green)
+        }
+
+        .bars div span {
+            position: absolute;
+            top: -18px;
+            left: 0;
+            right: 0;
+            font-size: 11px;
+            color: var(--muted)
+        }
+
+        .lab {
+            display: flex;
+            gap: 14px;
+            color: var(--muted);
+            font-size: 11px
+        }
+
+        .lab span {
+            flex: 1;
+            text-align: center
+        }
+
+        .hb {
+            display: grid;
+            grid-template-columns: 100px 1fr 44px;
+            gap: 8px;
+            align-items: center;
+            margin: 8px 0;
+            font-size: 12.5px
+        }
+
+        .hb i {
+            display: block;
+            height: 8px;
+            border-radius: 4px;
+            background: #dfe8dc
+        }
+
+        .hb i b {
+            display: block;
+            height: 100%;
+            border-radius: 4px;
+            background: var(--green)
+        }
+
+        .hb em {
+            text-align: right;
+            font-style: normal;
+            color: var(--muted)
+        }
+
+        .meter {
+            height: 6px;
+            background: #e6ebe3;
+            border-radius: 4px;
+            margin: 6px 0
+        }
+
+        .meter b {
+            display: block;
+            height: 100%;
+            background: var(--green);
+            border-radius: 4px
+        }
+
+        .kv {
+            display: flex;
+            justify-content: space-between;
+            padding: 6px 0;
+            font-size: 13px;
+            color: var(--muted)
+        }
+
+        .kv b {
+            color: var(--ink);
+            font-weight: 600
+        }
+
+        .tabs {
+            display: flex;
+            gap: 4px;
+            border-bottom: 1px solid var(--line);
+            margin-bottom: 16px
+        }
+
+        .tabs button {
+            border: 0;
+            background: none;
+            padding: 9px 14px;
+            font: inherit;
+            color: var(--muted);
+            cursor: pointer;
+            border-bottom: 2px solid transparent
+        }
+
+        .tabs button.on {
+            color: var(--green);
+            border-color: var(--green);
+            font-weight: 600
+        }
+
+        .tab {
+            display: none
+        }
+
+        .tab.on {
+            display: block
+        }
+
+        .f {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px
+        }
+
+        .f label {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 3px
+        }
+
+        .f input,
+        .f select {
+            width: 100%;
+            padding: 8px 10px;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            font: inherit;
+            background: #fff
+        }
+
+        .tg {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            padding: 10px 0;
+            border-bottom: 1px solid var(--line)
+        }
+
+        .tg:last-child {
+            border-bottom: 0
+        }
+
+        .tg small {
+            display: block;
+            color: var(--muted);
+            font-size: 11.5px
+        }
+
+        .tg input {
+            appearance: none;
+            width: 34px;
+            height: 20px;
+            border-radius: 99px;
+            background: #cfd6cc;
+            position: relative;
+            cursor: pointer;
+            flex: none
+        }
+
+        .tg input::after {
+            content: "";
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: #fff;
+            transition: .15s
+        }
+
+        .tg input:checked {
+            background: var(--green)
+        }
+
+        .tg input:checked::after {
+            left: 16px
+        }
+
+        .banner {
+            background: var(--sage);
+            border-radius: 10px;
+            padding: 10px 14px;
+            margin-bottom: 16px;
+            font-size: 13px
+        }
+
+        .det h3 {
+            margin: 6px 0;
+            font-size: 18px
+        }
+
+        .det p {
+            color: var(--muted);
+            margin: 2px 0
+        }
+
+        .det .box {
+            background: #f6f8f3;
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            padding: 10px;
+            margin: 10px 0
+        }
+
+        .foot {
+            color: var(--muted);
+            font-size: 11.5px;
+            margin-top: 20px;
+            display: flex;
+            justify-content: space-between
+        }
+
+        @media(max-width:980px) {
+            .app {
+                grid-template-columns: 1fr
+            }
+
+            .side {
+                position: static;
+                height: auto;
+                flex-direction: row;
+                flex-wrap: wrap
+            }
+
+            .tip,
+            .me,
+            .sec {
+                display: none
+            }
+
+            .stats,
+            .grid,
+            .grid.eq,
+            .grid.two {
+                grid-template-columns: 1fr 1fr
+            }
+
+            .srch {
+                display: none
+            }
+        }
+
+        @media(max-width:620px) {
+
+            .stats,
+            .grid,
+            .grid.eq,
+            .grid.two,
+            .f {
+                grid-template-columns: 1fr
+            }
+
+            main {
+                padding: 16px
+            }
+
+            .top {
+                padding: 10px 16px
+            }
+        }
+
+        .srch {
+            position: relative
+        }
+
+        .pop {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            margin-top: 6px;
+            background: #fff;
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            box-shadow: 0 12px 30px #14382b22;
+            max-height: 320px;
+            overflow: auto;
+            z-index: 10;
+            text-align: left
+        }
+
+        .pop a,
+        .pop .it {
+            display: block;
+            padding: 8px 12px;
+            border-bottom: 1px solid var(--line);
+            cursor: pointer;
+            font-size: 13px
+        }
+
+        .pop small {
+            color: var(--muted)
+        }
+
+        .pop .it:hover,
+        .pop a:hover {
+            background: #f1f6ef
+        }
+
+        .bw {
+            position: relative
+        }
+
+        .bw .pop {
+            left: auto;
+            right: 0;
+            width: 300px
+        }
+
+        .dot {
+            position: absolute;
+            top: -6px;
+            right: -6px;
+            background: #c0392b;
+            color: #fff;
+            border-radius: 99px;
+            font-size: 10px;
+            padding: 0 5px
+        }
+
+        .bell {
+            background: none;
+            border: 0;
+            cursor: pointer;
+            color: inherit;
+            padding: 0;
+            position: relative
+        }
+
+        dialog {
+            border: 0;
+            border-radius: 14px;
+            padding: 22px;
+            width: min(440px, 94vw);
+            box-shadow: 0 24px 60px #14382b55;
+            color: var(--ink)
+        }
+
+        dialog::backdrop {
+            background: #14382b66
+        }
+
+        dialog h2 {
+            margin-bottom: 6px;
+            font-size: 18px
+        }
+
+        dialog label {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            margin-top: 10px
+        }
+
+        dialog input,
+        dialog select,
+        dialog textarea {
+            width: 100%;
+            margin-top: 3px;
+            padding: 8px 10px;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            font: inherit;
+            font-weight: 400
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 22px;
+            left: 50%;
+            transform: translate(-50%, 20px);
+            background: var(--side);
+            color: #fff;
+            padding: 10px 18px;
+            border-radius: 10px;
+            opacity: 0;
+            pointer-events: none;
+            transition: .2s;
+            z-index: 50
+        }
+
+        .toast.on {
+            opacity: 1;
+            transform: translate(-50%, 0)
+        }
+
+        .empty {
+            color: var(--muted);
+            text-align: center;
+            padding: 22px
+        }
+
+        .acts {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap
+        }
+
+        .btn.dng {
+            color: var(--bad)
+        }
+
+        .btn.sm.pri,
+        .btn.pri {
+            color: #fff
+        }
+
+        .row[data-a] {
+            cursor: pointer
+        }
+
+        .tools input,
+        .tools select {
+            min-width: 0
+        }
+
+        button.btn:hover {
+            background: #f1f6ef
+        }
+
+        .btn.pri:hover {
+            background: #17392b
+        }
+    </style>
+</head>
+
+<body><div style="position:relative;z-index:99999;background:#fff1bf;color:#522f00;padding:12px;text-align:center;font:600 14px system-ui">Archived browser-only demo: data here is not shared with Supabase. <a href="../cloud.html">Return to the live workspace</a>.</div>
+    <div class="app">
+        <aside class="side"><a class="brand" href="#index" data-go="index"><i><svg class="ic" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round" aria-hidden="true">
+                        <path d="M3 10l9-6 9 6M5 10v8M10 10v8M14 10v8M19 10v8M3 20h18" />
+                    </svg></i>MUSEION</a>
+            <div class="sec">ADMINISTRATION</div>
+            <nav class="nav"><a href="#index" data-go="index" class="on"><svg class="ic" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                        aria-hidden="true">
+                        <rect x="3" y="3" width="7" height="7" />
+                        <rect x="14" y="3" width="7" height="7" />
+                        <rect x="3" y="14" width="7" height="7" />
+                        <rect x="14" y="14" width="7" height="7" />
+                    </svg>Dashboard</a><a href="#users" data-go="users" class=""><svg class="ic" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="9" cy="8" r="3" />
+                        <path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6M17 11a3 3 0 100-6M21 20c0-2.6-1.6-4.6-4-5.5" />
+                    </svg>Users &amp; roles</a><a href="#approvals" data-go="approvals" class=""><svg class="ic"
+                        viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="9" />
+                        <path d="M8 12l3 3 5-6" />
+                    </svg>Approval queue</a><a href="#objects" data-go="objects" class=""><svg class="ic"
+                        viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round" aria-hidden="true">
+                        <path d="M21 8l-9-5-9 5v8l9 5 9-5z" />
+                        <path d="M3 8l9 5 9-5M12 13v8" />
+                    </svg>Object inventory</a><a href="#audit" data-go="audit" class=""><svg class="ic"
+                        viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round" aria-hidden="true">
+                        <path d="M6 3h9l4 4v14H6z" />
+                        <path d="M9 12h7M9 16h7" />
+                    </svg>Audit log</a><a href="#reports" data-go="reports" class=""><svg class="ic" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round" aria-hidden="true">
+                        <path d="M4 20V10M10 20V4M16 20v-7M22 20H2" />
+                    </svg>Reports</a></nav>
+            <div class="sec">WORKSPACE</div>
+            <nav class="nav"><a href="#settings" data-go="settings" class=""><svg class="ic" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="3" />
+                        <path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2" />
+                    </svg>Settings</a></nav>
+            <div class="tip"><b>Your museum, connected.</b>Manage access, review changes and protect your collection.<a
+                    href="inventory.html">Open collection workspace &rarr;</a></div>
+            <div class="me"><span class="av" id="mav"></span>
+                <div><b id="mnm"></b><span id="mrl"></span><br><a href="#" id="lo" style="color:#9fd3b6">Log out</a>
+                </div>
+            </div>
+        </aside>
+        <div>
+            <header class="top">
+                <div class="ws"><b id="wsn">City Museum</b><small>Administration</small></div>
+                <div class="srch"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="11" cy="11" r="7" />
+                        <path d="M21 21l-5-5" />
+                    </svg><input id="gs" placeholder="Search users, requests, objects..." aria-label="Global search"
+                        autocomplete="off">
+                    <div class="pop" id="gp" hidden></div>
+                </div>
+                <div class="r">
+                    <div class="bw"><button class="bell" id="bell" aria-label="Notifications"><svg class="ic"
+                                viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M6 16V11a6 6 0 1112 0v5l2 2H4z" />
+                                <path d="M10 21h4" />
+                            </svg><span class="dot" id="dot" hidden></span></button>
+                        <div class="pop" id="bp" hidden></div>
+                    </div><span class="av" id="tav"></span>
+                </div>
+            </header>
+            <main>
+                <div id="view"></div>
+                <div class="foot"><span>MUSEION &middot; Administration</span><span>Changes are saved in this
+                        browser</span></div>
+            </main>
+        </div>
+    </div>
+    <dialog id="dlg"></dialog>
+    <div class="toast" id="toast" role="status"></div>
+    <script src="app.js?v=2"></script>
+    <script>
+        const $ = s => document.querySelector(s), esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+        const K = MU.K, U0 = MU.guard(['Administrator']), ME = U0.name;
+        const ROLES = ['Administrator', 'Registrar', 'Curator', 'Conservator', 'Museum Staff', 'Researcher'], COLS = ['Archaeology', 'Fine art', 'Decorative arts', 'Natural history'], ACC = ['All collections', ...COLS], ST = ['On display', 'In storage', 'On loan', 'Conservation', 'Needs inspection'];
+        const hrs = n => new Date(Date.now() - n * 36e5).toISOString(), mon = o => { const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - o); return d.toISOString().slice(0, 7) };
+        const seed = MU.seed;
+        let S = MU.load();
+        const save = () => MU.save(S);
+        const nid = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+        const log = (event, target, cat, result = 'Success') => { S.audit.unshift({ event, target, cat, user: ME, ip: '192.0.2.18', result, t: new Date().toISOString() }); save() };
+        const ago = i => { if (!i) return 'Pending sign-in'; const m = (Date.now() - new Date(i)) / 6e4; return m < 5 ? 'Just now' : m < 60 ? Math.round(m) + 'm ago' : m < 1440 ? Math.round(m / 60) + 'h ago' : m < 2880 ? 'Yesterday' : new Date(i).toLocaleDateString('en', { month: 'short', day: 'numeric' }) };
+        const tm = i => { const d = new Date(i), t = d.toLocaleTimeString('en', { hour: '2-digit', minute: '2-digit', hour12: false }); return d.toDateString() == new Date().toDateString() ? t : d.toLocaleDateString('en', { month: 'short', day: 'numeric' }) + ' ' + t };
+        const PRI = { 'High priority': 'warn', 'Due today': 'info', Standard: 'neu' }, UK = { Active: 'ok', Invited: 'info', Suspended: 'bad' }, OK = { 'On display': 'ok', 'In storage': 'neu', 'On loan': 'info', Conservation: 'warn', 'Needs inspection': 'bad' };
+        const pill = (t, k) => `<span class="pill ${k}">${esc(t)}</span>`;
+        const stats = l => `<div class="stats">${l.map(([a, b, c]) => `<div class="stat"><span>${a}</span><b>${b}</b><small>${c}</small></div>`).join('')}</div>`;
+        const head = (e, t, s, b = '') => `<div class="eye">${e}</div><div class="head"><div><h1>${t}</h1><p class="sub">${s}</p></div><div class="btns">${b}</div></div>`;
+        const panel = (t, b, l = '') => `<section class="card panel"><div class="ph"><h2>${t}</h2>${l}</div>${b}</section>`;
+        const kv = l => l.map(([a, b]) => `<div class="kv"><span>${a}</span><b>${b}</b></div>`).join('');
+        const tbl = (h, r, e = 'Nothing matches.') => r.length ? `<div class="tw"><table><thead><tr>${h.map(x => `<th>${x}</th>`).join('')}</tr></thead><tbody>${r.map(x => `<tr>${x.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>` : `<p class="empty">${e}</p>`;
+        const who = (n, e) => `<b>${esc(n)}</b><small>${esc(e)}</small>`;
+        const sel = (id, o, v, all) => `<select id="${id}" aria-label="${all}"><option value="">${all}</option>${o.map(x => `<option${x === v ? ' selected' : ''}>${x}</option>`).join('')}</select>`;
+        const btn = (t, a, id, c = '') => `<button class="btn sm ${c}" data-a="${a}" data-id="${id}">${t}</button>`;
+        const toast = m => { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('on'), 2400) };
+        const csv = (n, rows) => { const q = v => '"' + String(v ?? '').replace(/"/g, '""') + '"', a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([rows.map(r => r.map(q).join(',')).join('\n')], { type: 'text/csv' })); a.download = n; a.click(); toast('Downloaded ' + n) };
+        function form(title, fields, ok, okT = 'Save') { const d = $('#dlg'); d.innerHTML = `<form id="mf"><h2>${title}</h2>${fields.map(f => `<label>${f.l}${f.o ? `<select name="${f.k}">${f.o.map(o => `<option${o === f.v ? ' selected' : ''}>${o}</option>`).join('')}</select>` : f.ta ? `<textarea name="${f.k}" rows="3"${f.r ? ' required' : ''}>${esc(f.v || '')}</textarea>` : `<input name="${f.k}" type="${f.t || 'text'}" value="${esc(f.v || '')}"${f.r ? ' required' : ''}>`}</label>`).join('')}<div class="btns" style="justify-content:flex-end;margin-top:16px"><button type="button" class="btn" id="mx">Cancel</button><button class="btn pri">${okT}</button></div></form>`; d.showModal(); $('#mx').onclick = () => d.close(); $('#mf').onsubmit = e => { e.preventDefault(); const v = Object.fromEntries(new FormData(e.target)); d.close(); ok(v) } }
+        let page = 'index', F = { u: { q: '', r: '', s: '' }, o: { q: '', c: '', s: '' }, e: { q: '', c: '', d: 'Today' }, a: { sel: null, hist: false, q: '' }, set: 't1' }, D = null;
+        const U = id => S.users.find(u => u.id === id), O = id => S.objects.find(o => o.id === id), pend = () => S.requests.filter(r => r.status == 'pending');
+        const nacc = () => 'OBJ-' + String(Math.max(0, ...S.objects.map(o => +o.id.slice(4) || 0)) + 1).padStart(4, '0');
+        /* ---------- tables ---------- */
+        const uTbl = (own) => {
+            const f = F.u, q = f.q.toLowerCase(), r = S.users.filter(u => (!q || (u.name + u.email).toLowerCase().includes(q)) && (!f.r || u.role == f.r) && (!f.s || u.status == f.s));
+            return tbl(['User', 'Role', 'Collection access', 'Status', 'Last active', ...(own ? [] : [''])], r.map(u => [who(u.name, u.email), u.role, u.access, pill(u.status, UK[u.status]), ago(u.la), ...(own ? [] : [u.id == U0.id ? '<small>You</small>' : `<div class="acts">${btn('Edit', 'eu', u.id)}${btn(u.status == 'Active' ? 'Suspend' : u.status == 'Suspended' ? 'Reactivate' : 'Resend invite', 'su', u.id)}${btn('Remove', 'ru', u.id, 'dng')}</div>`])]))
+        };
+        const oTbl = () => {
+            const f = F.o, q = f.q.toLowerCase(), r = S.objects.filter(o => (!q || (o.name + o.id).toLowerCase().includes(q)) && (!f.c || o.collection == f.c) && (!f.s || o.status == f.s));
+            return tbl(['Object name', 'Accession ID', 'Collection', 'Current location', 'Status', ''], r.map(o => [`<b>${esc(o.name)}</b>`, o.id, o.collection, esc(o.location) || '<small>Not set</small>', pill(o.status, OK[o.status]), `<div class="acts">${btn('Edit', 'eo', o.id)}${btn('Delete', 'ro', o.id, 'dng')}</div>`]))
+        };
+        const CATS = { 'Sign-ins': 'auth', 'Permissions': 'perm', 'Records': 'record', 'Reports': 'report', 'Settings': 'settings' };
+        const eRows = () => { const f = F.e, q = f.q.toLowerCase(), now = new Date(); return S.audit.filter(a => (!q || (a.event + a.target + a.user).toLowerCase().includes(q)) && (!f.c || a.cat == CATS[f.c]) && (f.d == 'All time' || (f.d == 'Today' ? new Date(a.t).toDateString() == now.toDateString() : now - new Date(a.t) < 6048e5))) };
+        const eTbl = () => tbl(['Time', 'Event / target', 'User', 'IP address', 'Result'], eRows().map(a => [tm(a.t), `<b>${esc(a.event)}</b><small>${esc(a.target)}</small>`, esc(a.user), a.ip, pill(a.result == 'Success' ? 'Success' : a.result, a.result == 'Success' ? 'ok' : 'bad')]), 'No events match these filters.');
+        /* ---------- pages ---------- */
+        const P = {};
+        P.index = () => {
+            const pe = pend(), c = s => S.users.filter(u => u.status == s).length, gb = 60 + S.objects.length, bad = S.audit.filter(a => a.result != 'Success').length;
+            return head('Administration overview', 'Admin dashboard', 'Manage your team, oversee approvals, and keep your collection secure.', '<button class="btn" data-go="audit">View audit log</button><button class="btn pri" data-a="inv">+ Invite user</button>')
+                + stats([['Active users', c('Active'), `${c('Invited')} invited &middot; ${c('Suspended')} suspended`], ['Pending approvals', pe.length, `${pe.filter(r => r.pri == 'High priority').length} require urgent attention`], ['Access alerts', bad, 'Failed sign-in attempts flagged'], ['Storage used', gb + '%', `${gb} GB of 100 GB`]])
+                + `<div class="grid">${panel('Pending approvals', pe.length ? pe.slice(0, 3).map(r => `<div class="row"><div><b>${esc(r.type)}</b><small>${esc(r.title)} &middot; ${esc(r.by)}</small></div><div>${pill(r.pri, PRI[r.pri])} ${btn('Review', 'rv', r.id)}</div></div>`).join('') : '<p class="empty">All caught up. No pending approvals.</p>', '<a href="#approvals" data-go="approvals">Show all requests</a>')
+                + panel('System health', pill('Operational', 'ok') + kv([['Collection storage', `${gb} GB / 100 GB`]]) + `<div class="meter"><b style="width:${gb}%"></b></div>` + kv([['Last backup', 'Today, 02:00 &middot; Successful'], ['Two-factor authentication', S.settings.tfa ? 'Required' : 'Optional']]))}</div>`
+                + `<div class="grid">${panel('Users &amp; access', `<div class="tools"><input id="uq" placeholder="Search users by name or email" value="${esc(F.u.q)}" aria-label="Search users"></div><div id="tb"></div>`, '<a href="#users" data-go="users">Manage all users</a>')
+                + panel('Recent activity', S.audit.slice(0, 4).map(a => `<div class="row"><div><b>${esc(a.event)}</b><small>${esc(a.target)} &middot; ${ago(a.t)}</small></div></div>`).join(''), '<a href="#audit" data-go="audit">View activity log</a>')}</div>`
+        };
+        P.users = () => {
+            const n = S.users.length, rc = r => S.users.filter(u => u.role == r).length;
+            return head('Users & roles', 'Users &amp; roles', 'Manage museum access and keep every collection in trusted hands.', '<button class="btn" data-a="exu">Export users</button><button class="btn pri" data-a="inv">Invite user</button>')
+                + stats([['Total users', n, 'Across all museum teams'], ['Active users', S.users.filter(u => u.status == 'Active').length, 'Currently able to sign in'], ['Invitations pending', S.users.filter(u => u.status == 'Invited').length, 'Awaiting sign-in'], ['Suspended', S.users.filter(u => u.status == 'Suspended').length, 'Access paused']])
+                + panel(`All users (${n})`, `<div class="tools"><input id="uq" placeholder="Search name or email address" value="${esc(F.u.q)}" aria-label="Search users">${sel('ur', ROLES, F.u.r, 'All roles')}${sel('us', ['Active', 'Invited', 'Suspended'], F.u.s, 'All statuses')}</div><div id="tb"></div>`)
+                + `<div class="grid eq" style="margin-top:16px">${[['Administrator', `${rc('Administrator')} user(s)`, 'Full workspace access: users, settings and all collection records.'], ['Registrar &amp; curator', `${rc('Registrar') + rc('Curator')} user(s)`, 'Manage records, review requests and coordinate loans.'], ['Conservator &amp; researcher', `${rc('Conservator') + rc('Researcher')} user(s)`, 'Update condition records, conduct research and view collections.']].map(([t, c, d]) => panel(t, `<p>${d}</p>`, `<small>${c}</small>`)).join('')}</div>`
+        };
+        P.approvals = () => {
+            const a = F.a, q = a.q.toLowerCase(), all = S.requests.filter(r => (a.hist ? r.status != 'pending' : r.status == 'pending') && (!q || (r.title + r.type + r.by).toLowerCase().includes(q))), cur = all.find(r => r.id == a.sel) || all[0], pe = pend();
+            const dk = { approved: 'ok', changes: 'warn' };
+            return head('Review & approve', 'Approval queue', 'Review collection changes and loan requests before they go live.', `<button class="btn" data-a="hist">${a.hist ? 'Back to pending' : 'Approval history'}</button>`)
+                + stats([['Pending requests', pe.length, 'Across all collections'], ['High priority', pe.filter(r => r.pri == 'High priority').length, 'Need administrator review'], ['Due today', pe.filter(r => r.pri == 'Due today').length, 'Before end of day'], ['Standard requests', pe.filter(r => r.pri == 'Standard').length, 'Within the 3-day window']])
+                + `<div class="grid">${panel(a.hist ? `History (${all.length})` : `Pending (${all.length})`, `<div class="tools"><input id="aq" placeholder="Search requests" value="${esc(a.q)}" aria-label="Search requests"></div>` + (all.length ? all.map(r => `<div class="row${cur && cur.id == r.id ? ' sel' : ''}" data-a="sel" data-id="${r.id}" tabindex="0"><div><b>${esc(r.type)}</b><small>${esc(r.title)} &middot; ${esc(r.by)}</small></div>${a.hist ? pill(r.status == 'approved' ? 'Approved' : 'Changes requested', dk[r.status]) : pill(r.pri, PRI[r.pri])}</div>`).join('') : `<p class="empty">${a.hist ? 'No decisions yet.' : 'No pending requests.'}</p>`))
+                + (cur ? `<section class="card panel det"><div class="ph"><h2>Request details</h2>${a.hist ? pill(cur.status == 'approved' ? 'Approved' : 'Changes requested', dk[cur.status]) : pill(cur.pri, PRI[cur.pri])}</div><h3>${esc(cur.type)}</h3><p>${esc(cur.title)}</p><div class="box"><small>Documentation note</small><br>${esc(cur.note)}${cur.reply ? `<br><small>Your reply: ${esc(cur.reply)}</small>` : ''}</div>${kv([['Submitted by', esc(cur.by)], ['Submitted', tm(cur.t)]])}${cur.status == 'pending' ? `<div class="btns">${btn('Request changes', 'chg', cur.id).replace('sm', '')}${btn('Approve request', 'ok', cur.id, 'pri').replace('sm', '')}</div>` : ''}</section>` : panel('Request details', '<p class="empty">Select a request to review it.</p>'))}</div>`
+                + `<div class="grid two">${panel('A second pair of eyes for every change', '<p>Accession records and outgoing loans require administrator approval before they take effect.</p>', '<a href="#settings" data-go="settings">Manage approval rules</a>') + panel('What happens when you approve', '<p>New accessions are added to the inventory, loans mark the object On loan, conservation requests mark it In conservation, and access requests update the user.</p>')}</div>`
+        };
+        P.objects = () => {
+            const o = S.objects, n = s => o.filter(x => x.status == s).length;
+            return head('Collection administration', 'Object inventory', 'Oversee collection records, track locations, and resolve documentation gaps.', '<button class="btn" data-a="imp">Import records</button><button class="btn pri" data-a="ao">Add object</button><input type="file" id="impf" accept=".csv,text/csv" hidden>')
+                + stats([['Total objects', o.length, 'Across all collections'], ['On display', n('On display'), 'Currently in galleries'], ['On loan', n('On loan'), 'At partner institutions'], ['Needs inspection', n('Needs inspection'), 'Condition review requested']])
+                + panel(`All objects (${o.length})`, `<div class="tools"><input id="oq" placeholder="Search object name or accession ID" value="${esc(F.o.q)}" aria-label="Search objects">${sel('oc', COLS, F.o.c, 'All collections')}${sel('os', ST, F.o.s, 'All statuses')}</div><div id="tb"></div>`, '<a href="#" data-a="exo">Export inventory</a>')
+                + `<div class="grid two" style="margin-top:16px">${panel('Documentation priorities', [[o.filter(x => x.status == 'Needs inspection').length, 'Condition checks needed'], [o.filter(x => !x.location).length, 'Location details missing'], [o.filter(x => x.status == 'On loan').length, 'Objects currently on loan']].map(([c, t]) => `<div class="row"><span><b style="color:var(--warn);font-size:18px">${c}</b> &nbsp;${t}</span></div>`).join(''))
+                + panel('Collection departments', COLS.map(c => { const k = o.filter(x => x.collection == c).length, m = Math.max(1, ...COLS.map(y => o.filter(x => x.collection == y).length)); return `<div class="hb"><span>${c}</span><i><b style="width:${k / m * 100}%"></b></i><em>${k}</em></div>` }).join(''))}</div>`
+        };
+        P.audit = () => {
+            const a = S.audit, t = new Date().toDateString(), td = a.filter(x => new Date(x.t).toDateString() == t), bl = a.filter(x => x.result != 'Success'), last = bl[0];
+            return head('Security & accountability', 'Audit log', 'A complete history of sign-ins, permissions, and changes to your collection.', '<button class="btn pri" data-a="exa">Export audit log</button>')
+                + stats([['Events today', td.length, 'Collection and workspace activity'], ['Active users today', new Set(td.filter(x => x.result == 'Success').map(x => x.user)).size, `Of ${S.users.filter(u => u.status == 'Active').length} active accounts`], ['Failed sign-ins', bl.length, 'Blocked attempts'], ['Critical events', 0, 'No critical security issues']])
+                + `<div class="grid">${panel('Workspace activity', `<div class="tools"><input id="eq" placeholder="Search event, user, or record" value="${esc(F.e.q)}" aria-label="Search events">${sel('ec', Object.keys(CATS), F.e.c, 'All events')}<select id="ed" aria-label="Date range">${['Today', 'Last 7 days', 'All time'].map(x => `<option${x == F.e.d ? ' selected' : ''}>${x}</option>`).join('')}</select></div><div id="tb"></div>`)}<div>${panel('Sign-in activity to review', last ? `<p>${esc(last.target)} tried to sign in ${ago(last.t)} and was blocked.</p>` : '<p>No suspicious sign-ins.</p>')}<div style="height:16px"></div>${panel('Your history, protected', '<p>Audit records are read-only and retained for 365 days. Entries include timestamps, users, and results.</p>', '<a href="#settings" data-go="settings">Manage security settings</a>')}</div></div>`
+        };
+        const TPL = [['Collection overview', 'Objects, departments, locations and status'], ['Loans & movements', 'Active loans and upcoming returns'], ['Condition & conservation', 'Treatment records and inspection needs'], ['Users & access', 'Account activity, roles and permissions']];
+        P.reports = () => {
+            const cur = mon(0), mo = [5, 4, 3, 2, 1, 0].map(i => mon(i)), cnt = mo.map(m => S.objects.filter(o => o.m == m).length), mx = Math.max(1, ...cnt);
+            return head('Insights & reporting', 'Reports', 'Turn collection and administration activity into useful, shareable insights.', '<button class="btn pri" data-a="cr">Create report</button>')
+                + stats([['Collection size', S.objects.length, `Across ${COLS.length} departments`], ['New objects this month', S.objects.filter(o => o.m == cur).length, 'Added since the 1st'], ['Objects on loan', S.objects.filter(o => o.status == 'On loan').length, 'At partner institutions'], ['Open review requests', pend().length, `${pend().filter(r => r.pri == 'High priority').length} need urgent attention`]])
+                + `<div class="grid">${panel('New objects added', `<div class="bars">${cnt.map((v, i) => `<div class="${i == 5 ? 'hi' : ''}" style="height:${Math.max(4, v / mx * 100)}%"><span>${v}</span></div>`).join('')}</div><div class="lab">${mo.map(m => `<span>${new Date(m + '-15').toLocaleString('en', { month: 'short' })}</span>`).join('')}</div><p class="sub" style="margin-top:10px"><b>${cnt.reduce((a, b) => a + b, 0)}</b> objects added over the last 6 months.</p>`, '<button class="btn sm" data-a="exc">Export chart</button>')
+                + panel('Report templates', TPL.map(([a, b]) => `<div class="row" data-a="tpl" data-id="${esc(a)}" tabindex="0" style="cursor:pointer"><div><b>${esc(a)}</b><small>${esc(b)}</small></div><span>&rarr;</span></div>`).join(''))}</div>`
+                + panel('Newest reports', tbl(['Report', 'Created by', 'Created', 'Period', 'Status', ''], S.reports.map(r => [`<b>${esc(r.name)}</b>`, esc(r.by), ago(r.t), r.period, pill(r.status, r.status == 'Ready' ? 'ok' : 'warn'), r.status == 'Ready' ? btn('Download', 'dl', r.id) : '']), 'No reports yet.'))
+        };
+        const TG = [['tfa', 'Require two-factor authentication', 'Recommended for all administrators'], ['timeout', 'Session timeout', 'Sign users out after 30 minutes of inactivity'], ['lock', 'Block repeated failed sign-ins', 'Lock the account after 5 attempts']];
+        const AP = [['aAcc', 'Require approval for new accessions', 'Registrars submit, administrators approve'], ['aLoan', 'Require approval for outgoing loans', 'Loans stay pending until approved'], ['aAcs', 'Require approval for access requests', 'Researchers need approval for restricted records']];
+        const NT = [['nUrg', 'Email me about urgent approvals', ''], ['nFail', 'Email me about failed sign-ins', ''], ['nWeek', 'Weekly summary report', '']];
+        const tgl = l => l.map(([k, a, b]) => `<label class="tg"><span><b>${a}</b><small>${b}</small></span><input type="checkbox" data-k="${k}"${D[k] ? ' checked' : ''}></label>`).join('');
+        P.settings = () => {
+            D = D || JSON.parse(JSON.stringify(S.settings)); const fl = (k, l, t) => `<div><label>${l}</label><input data-k="${k}" value="${esc(D[k])}"></div>`, gb = 60 + S.objects.length, T = F.set;
+            return head('Workspace preferences', 'Settings', 'Configure your museum workspace, security, and collection workflows.', '<button class="btn" data-a="disc">Discard changes</button><button class="btn pri" data-a="savs">Save changes</button>')
+                + `<div class="tabs">${[['t1', 'General'], ['t2', 'Security'], ['t3', 'Approval rules'], ['t4', 'Notifications'], ['t5', 'Integrations']].map(([k, l]) => `<button class="${T == k ? 'on' : ''}" data-a="tab" data-id="${k}">${l}</button>`).join('')}</div><div class="banner"><b>Administrator access.</b> These settings apply to everyone in the ${esc(S.settings.name)} workspace.</div>`
+                + (T == 't1' ? `<div class="grid">${panel('Museum details', `<div class="f">${fl('name', 'Museum name')}${fl('addr', 'Workspace address')}${fl('email', 'Contact email')}${fl('tz', 'Time zone')}${fl('lang', 'Default language')}${fl('prefix', 'Accession prefix')}</div>`)}${panel('System status', pill('Operational', 'ok') + kv([['Storage usage', `${gb} GB / 100 GB`]]) + `<div class="meter"><b style="width:${gb}%"></b></div>` + kv([['Automatic backups', 'Successful'], ['Audit retention', '365 days']]) + '<div style="margin-top:10px"><button class="btn sm dng" data-a="reset">Reset demo data</button></div>')}</div>`
+                    : T == 't2' ? panel('Security &amp; access', tgl(TG)) : T == 't3' ? panel('Approval workflows', tgl(AP)) : T == 't4' ? panel('Notifications', tgl(NT)) : panel('Integrations', '<p>No integrations connected yet. Connect your collections database or calendar to sync records.</p>'))
+        };
+        /* ---------- render + events ---------- */
+        const FILL = { index: () => $('#tb').innerHTML = uTbl(true), users: () => $('#tb').innerHTML = uTbl(), objects: () => $('#tb').innerHTML = oTbl(), audit: () => $('#tb').innerHTML = eTbl() };
+        function render() {
+            document.querySelectorAll('.nav a').forEach(a => a.classList.toggle('on', a.dataset.go === page)); $('#view').innerHTML = P[page](); if (FILL[page]) FILL[page]();
+            const bind = (id, fn, ev = 'input') => { const e = $(id); if (e) e.addEventListener(ev, fn) };
+            bind('#uq', e => { F.u.q = e.target.value; FILL[page]() }); bind('#ur', e => { F.u.r = e.target.value; FILL.users() }, 'change'); bind('#us', e => { F.u.s = e.target.value; FILL.users() }, 'change');
+            bind('#oq', e => { F.o.q = e.target.value; FILL.objects() }); bind('#oc', e => { F.o.c = e.target.value; FILL.objects() }, 'change'); bind('#os', e => { F.o.s = e.target.value; FILL.objects() }, 'change');
+            bind('#eq', e => { F.e.q = e.target.value; FILL.audit() }); bind('#ec', e => { F.e.c = e.target.value; FILL.audit() }, 'change'); bind('#ed', e => { F.e.d = e.target.value; FILL.audit() }, 'change');
+            bind('#aq', e => { F.a.q = e.target.value; const v = $('#view'), y = scrollY; render(); $('#aq').focus(); $('#aq').setSelectionRange(99, 99); scrollTo(0, y) });
+            bind('#impf', e => { const f = e.target.files[0]; if (!f) return; f.text().then(t => { let n = 0; t.split(/\r?\n/).slice(0, 501).forEach((l, i) => { const c = l.split(',').map(x => x.replace(/^"|"$/g, '').trim()); if (!c[0] || (i == 0 && /^name$/i.test(c[0]))) return; S.objects.push({ id: nacc(), name: c[0], collection: COLS.includes(c[1]) ? c[1] : 'Archaeology', location: c[2] || '', status: ST.includes(c[3]) ? c[3] : 'In storage', m: mon(0) }); n++ }); log('Records imported', n + ' objects', 'record'); save(); toast(n + ' objects imported'); render() }) }, 'change');
+            if (page == 'settings') document.querySelectorAll('[data-k]').forEach(i => i.addEventListener(i.type == 'checkbox' ? 'change' : 'input', () => { D[i.dataset.k] = i.type == 'checkbox' ? i.checked : i.value }));
+            refreshBell()
+        }
+        function go(p, keep) { if (!P[p]) p = 'index'; page = p; if (p != 'settings') D = null; try { history.replaceState(null, '', '#' + p) } catch (e) { } render(); if (!keep) scrollTo(0, 0) }
+        const ok = m => toast(m);
+        function approve(r) {
+            const ob = r.objId && O(r.objId);
+            if (r.type == 'New accession record') { S.objects.push({ id: nacc(), ...r.obj, m: mon(0) }) } else if (r.type == 'Outgoing loan request' && ob) ob.status = 'On loan'; else if (r.type == 'Conservation treatment' && ob) ob.status = 'Conservation'; else if (r.type == 'Object record update' && ob) { ob.location = r.newLoc; ob.status = 'On display' } else if (r.type == 'Collection access request' && U(r.userId)) U(r.userId).access = r.access;
+            r.status = 'approved'; log(r.type + ' approved', r.title, r.type.includes('access') ? 'perm' : 'record'); ok('Approved: ' + r.title)
+        }
+        const A = {
+            inv: () => form('Invite user', [{ k: 'name', l: 'Full name', r: 1 }, { k: 'email', l: 'Email address', t: 'email', r: 1 }, { k: 'role', l: 'Role', o: ROLES, v: 'Registrar' }, { k: 'access', l: 'Collection access', o: ACC, v: 'All collections' }], v => { if (S.users.some(u => u.email.toLowerCase() == v.email.toLowerCase())) return ok('That email already has an account'); S.users.push({ id: nid('u'), name: v.name.trim(), email: v.email.trim(), role: v.role, access: v.access, status: 'Invited', la: null, username: v.email.split('@')[0] }); log('User invitation sent', v.email, 'perm'); ok('Invitation sent to ' + v.email); render() }, 'Send invitation'),
+            eu: id => { const u = U(id); form('Edit user', [{ k: 'name', l: 'Full name', v: u.name, r: 1 }, { k: 'role', l: 'Role', o: ROLES, v: u.role }, { k: 'access', l: 'Collection access', o: ACC, v: u.access }], v => { Object.assign(u, { name: v.name.trim(), role: v.role, access: v.access }); log('Access permissions updated', u.name, 'perm'); ok('Updated ' + u.name); render() }) },
+            su: id => { const u = U(id); if (u.status == 'Invited') { log('Invitation resent', u.email, 'perm'); return ok('Invitation resent to ' + u.email) } const s = u.status == 'Active' ? 'Suspended' : 'Active'; u.status = s; log(s == 'Suspended' ? 'User suspended' : 'User reactivated', u.name, 'perm'); ok(u.name + ' is now ' + s.toLowerCase()); render() },
+            ru: id => { const u = U(id); if (!confirm('Remove ' + u.name + '? They will lose access.')) return; S.users = S.users.filter(x => x !== u); log('User removed', u.name, 'perm'); ok('Removed ' + u.name); render() },
+            exu: () => csv('users.csv', [['Name', 'Email', 'Role', 'Access', 'Status'], ...S.users.map(u => [u.name, u.email, u.role, u.access, u.status])]),
+            sel: id => { F.a.sel = id; render() }, rv: id => { F.a.sel = id; F.a.hist = false; go('approvals') }, hist: () => { F.a.hist = !F.a.hist; F.a.sel = null; render() },
+            ok: id => { const r = S.requests.find(x => x.id == id); approve(r); F.a.sel = null; render() },
+            chg: id => { const r = S.requests.find(x => x.id == id); form('Request changes', [{ k: 'note', l: 'What needs to change?', ta: 1, r: 1 }], v => { r.status = 'changes'; r.reply = v.note; log('Changes requested', r.title, 'record'); ok('Changes requested'); F.a.sel = null; render() }, 'Send request') },
+            ao: () => form('Add object', [{ k: 'name', l: 'Object name', r: 1 }, { k: 'collection', l: 'Collection', o: COLS }, { k: 'location', l: 'Current location' }, { k: 'status', l: 'Status', o: ST, v: 'In storage' }], v => { const o = { id: nacc(), name: v.name.trim(), collection: v.collection, location: v.location.trim(), status: v.status, m: mon(0) }; S.objects.push(o); log('Object added', o.name, 'record'); ok('Added ' + o.id); render() }, 'Add object'),
+            eo: id => { const o = O(id); form('Edit object', [{ k: 'name', l: 'Object name', v: o.name, r: 1 }, { k: 'collection', l: 'Collection', o: COLS, v: o.collection }, { k: 'location', l: 'Current location', v: o.location }, { k: 'status', l: 'Status', o: ST, v: o.status }], v => { Object.assign(o, { name: v.name.trim(), collection: v.collection, location: v.location.trim(), status: v.status }); log('Object updated', o.name, 'record'); ok('Saved ' + o.id); render() }) },
+            ro: id => { const o = O(id); if (!confirm('Delete ' + o.name + ' from the inventory?')) return; S.objects = S.objects.filter(x => x !== o); log('Object deleted', o.name, 'record'); ok('Deleted ' + o.name); render() },
+            imp: () => $('#impf').click(), exo: () => csv('inventory.csv', [['Accession ID', 'Name', 'Collection', 'Location', 'Status'], ...S.objects.map(o => [o.id, o.name, o.collection, o.location, o.status])]),
+            exa: () => csv('audit-log.csv', [['Time', 'Event', 'Target', 'User', 'IP', 'Result'], ...S.audit.map(a => [a.t, a.event, a.target, a.user, a.ip, a.result])]),
+            cr: id => form('Create report', [{ k: 'name', l: 'Template', o: TPL.map(t => t[0]), v: id && id != 'undefined' ? id : undefined }, { k: 'period', l: 'Period', o: ['This month', 'Last 30 days', 'This quarter'] }], v => { const r = { id: nid('p'), name: v.name, by: ME, t: new Date().toISOString(), period: v.period, status: 'Generating' }; S.reports.unshift(r); log('Inventory report generated', v.name, 'report'); save(); render(); setTimeout(() => { r.status = 'Ready'; save(); if (page == 'reports') render(); ok(v.name + ' is ready') }, 1500) }, 'Generate'),
+            tpl: id => A.cr(id),
+            dl: id => { const r = S.reports.find(x => x.id == id), n = r.name; csv(n.replace(/\W+/g, '-').toLowerCase() + '.csv', n == 'Users & access' ? [['Name', 'Role', 'Access', 'Status'], ...S.users.map(u => [u.name, u.role, u.access, u.status])] : [['ID', 'Name', 'Collection', 'Location', 'Status'], ...S.objects.filter(o => n == 'Loans & movements' ? o.status == 'On loan' : n == 'Condition & conservation' ? ['Conservation', 'Needs inspection'].includes(o.status) : 1).map(o => [o.id, o.name, o.collection, o.location, o.status])]) },
+            exc: () => { const mo = [5, 4, 3, 2, 1, 0].map(mon); csv('new-objects-by-month.csv', [['Month', 'Objects added'], ...mo.map(m => [m, S.objects.filter(o => o.m == m).length])]) },
+            tab: id => { F.set = id; render() }, disc: () => { D = null; render(); ok('Changes discarded') },
+            savs: () => { S.settings = JSON.parse(JSON.stringify(D)); log('Settings updated', S.settings.name, 'settings'); ok('Settings saved'); render() },
+            reset: () => { if (confirm('Reset all demo data? This removes everything you added.')) { try { localStorage.removeItem(K) } catch (e) { } S = seed(); D = null; ok('Demo data reset'); go('index') } }
+        };
+        document.addEventListener('click', e => {
+            const g = e.target.closest('[data-go]'); if (g) { e.preventDefault(); $('#gp').hidden = $('#bp').hidden = true; return go(g.dataset.go) }
+            const t = e.target.closest('[data-a]'); if (t && A[t.dataset.a]) { e.preventDefault(); A[t.dataset.a](t.dataset.id); save() }
+            if (!e.target.closest('.srch')) $('#gp').hidden = true; if (!e.target.closest('.bw')) $('#bp').hidden = true
+        });
+        document.addEventListener('keydown', e => { if (e.key == 'Enter' && e.target.matches('.row[data-a]')) e.target.click() });
+        /* global search + bell */
+        $('#gs').addEventListener('input', e => {
+            const q = e.target.value.trim().toLowerCase(), p = $('#gp'); if (q.length < 2) { p.hidden = true; return }
+            const r = [...S.users.filter(u => (u.name + u.email).toLowerCase().includes(q)).map(u => ['User', u.name, u.role, () => { F.u = { q: u.name, r: '', s: '' }; go('users') }]), ...S.objects.filter(o => (o.name + o.id).toLowerCase().includes(q)).map(o => ['Object', o.name, o.id, () => { F.o = { q: o.name, c: '', s: '' }; go('objects') }]), ...S.requests.filter(x => (x.title + x.type).toLowerCase().includes(q)).map(x => ['Request', x.title, x.type, () => { F.a = { sel: x.id, hist: x.status != 'pending', q: '' }; go('approvals') }])].slice(0, 8);
+            p.innerHTML = r.length ? r.map((x, i) => `<div class="it" data-i="${i}"><b>${esc(x[1])}</b><br><small>${x[0]} &middot; ${esc(x[2])}</small></div>`).join('') : '<div class="it"><small>No results</small></div>'; p.hidden = false; p.onclick = ev => { const it = ev.target.closest('[data-i]'); if (it) { p.hidden = true; e.target.value = ''; r[it.dataset.i][3]() } }
+        });
+        function refreshBell() { $('#wsn').textContent = S.settings.name; const n = pend().length, d = $('#dot'); d.textContent = n; d.hidden = !n }
+        $('#bell').onclick = () => { const p = $('#bp'), n = pend().length; p.innerHTML = `<a href="#approvals" data-go="approvals"><b>${n} pending approval${n == 1 ? '' : 's'}</b><br><small>Review requests</small></a>` + S.audit.slice(0, 4).map(a => `<div class="it"><b>${esc(a.event)}</b><br><small>${esc(a.target)} &middot; ${ago(a.t)}</small></div>`).join(''); p.hidden = !p.hidden };
+        const ini = n => n.split(' ').map(x => x[0]).join('').slice(0, 2).toUpperCase(); $('#mav').textContent = $('#tav').textContent = ini(U0.name); $('#mnm').textContent = U0.name; $('#mrl').textContent = U0.role; $('#lo').onclick = e => { e.preventDefault(); MU.logout() };
+        go((location.hash.slice(1)), 1);
+    </script>
+</body>
+
+</html>
