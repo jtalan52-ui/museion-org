@@ -176,32 +176,40 @@ function objectForm(object) {
 }
 function assignHolderForm(object) {
   if(!canAdmin())return;
-  const current=publicationFor(object), eligible=(records.profiles||[]).filter(p=>p.status==='Active'&&p.auth_id);
+  const current=publicationFor(object), profiles=records.profiles||[], eligible=profiles.filter(p=>p.status==='Active'&&p.auth_id);
   const label=p=>`${p.full_name||p.email||p.username||'Unnamed user'}${p.email&&p.full_name?` · ${p.email}`:''} (${p.role})`;
   const overlay=dialog('Assign item holder',[
-    {key:'holder_search',label:'Search users by name, username, email or role',type:'search'},
-    {key:'holder',label:'Assigned holder — changing this makes the item private',value:current?.custodian_id||'',options:[{value:'',label:'No holder assigned'},...eligible.map(p=>({value:p.id,label:label(p)}))]}
+    {key:'holder',label:'Assigned holder — changing this makes the item private',type:'hidden',value:current?.custodian_id||''}
   ],async v=>{
     const chosen=v.holder||null;
     if((current?.custodian_id||null)!==chosen&&!confirm('Changing the assigned holder will hide this item from the public. Continue?'))throw new Error('No changes were made.');
     const {error}=await client.rpc('assign_object_holder',{p_object_id:object.id,p_holder_id:chosen});if(error)throw error;
     return 'Holder assignment saved. Only the assigned holder can choose to share the object.';
   });
-  const search=overlay.querySelector('[name=holder_search]'), select=overlay.querySelector('[name=holder]');
-  const status=document.createElement('p'); status.className='sub'; status.setAttribute('role','status'); select.after(status);
-  function filterHolders(){
-    const query=search.value.trim().toLocaleLowerCase(), selected=select.value;
+  const input=overlay.querySelector('[name=holder]');
+  const picker=document.createElement('div'); picker.className='holder-picker';
+  picker.innerHTML='<button type="button" id="holder-picker-button" class="holder-trigger" aria-expanded="false" aria-controls="holder-picker-panel"><span></span><span aria-hidden="true">▾</span></button><div id="holder-picker-panel" class="holder-panel" hidden><input type="search" class="holder-search" aria-label="Search users" placeholder="Search name, username, email or role" autocomplete="off"><div class="holder-options" aria-label="Available holders"></div><p class="holder-status" role="status"></p></div>';
+  input.before(picker);overlay.querySelector('label[for="field-holder"]').htmlFor='holder-picker-button';
+  const trigger=picker.querySelector('.holder-trigger'), text=trigger.querySelector('span'), panel=picker.querySelector('.holder-panel'), search=picker.querySelector('.holder-search'), options=picker.querySelector('.holder-options'), status=picker.querySelector('.holder-status');
+  function updateLabel(){const p=profiles.find(person=>person.id===input.value);text.textContent=p?label(p):input.value?'Current holder unavailable':'No holder assigned';}
+  function close(){panel.hidden=true;trigger.setAttribute('aria-expanded','false');}
+  function renderOptions(){
+    const query=search.value.trim().toLocaleLowerCase();
     const matches=eligible.filter(p=>[p.full_name,p.username,p.email,p.role].some(value=>String(value||'').toLocaleLowerCase().includes(query)));
-    const selectedPerson=eligible.find(p=>p.id===selected);
-    select.replaceChildren(new Option('No holder assigned',''));
-    if(selectedPerson&&!matches.includes(selectedPerson))select.add(new Option(`${label(selectedPerson)} — current selection`,selectedPerson.id));
-    for(const person of matches)select.add(new Option(label(person),person.id));
-    select.value=selectedPerson?selectedPerson.id:'';
-    status.textContent=matches.length?`${matches.length} matching ${matches.length===1?'user':'users'}. Choose a holder from the list.`:'No matching users. Clear the search to see all users.';
+    options.replaceChildren();
+    function addOption(value,name){const button=document.createElement('button');button.type='button';button.className='holder-option';button.dataset.holderId=value;button.textContent=name;button.setAttribute('aria-pressed',String(input.value===value));button.addEventListener('click',()=>{input.value=value;updateLabel();close();trigger.focus();});options.append(button);}
+    addOption('','No holder assigned');for(const person of matches)addOption(person.id,label(person));
+    status.textContent=matches.length?`${matches.length} matching ${matches.length===1?'user':'users'}.`:'No matching users. Try another search.';
   }
-  search.addEventListener('input',filterHolders);
-  search.addEventListener('keydown',event=>{if(event.key==='Enter')event.preventDefault();});
-  filterHolders();
+  trigger.addEventListener('click',()=>{if(!panel.hidden){close();return;}panel.hidden=false;trigger.setAttribute('aria-expanded','true');search.value='';renderOptions();search.focus();});
+  search.addEventListener('input',renderOptions);
+  picker.addEventListener('keydown',event=>{
+    if(event.key==='Escape'&&!panel.hidden){event.preventDefault();close();trigger.focus();return;}
+    if(event.target===search&&event.key==='Enter'){event.preventDefault();return;}
+    if(event.key==='ArrowDown'||event.key==='ArrowUp'){const buttons=Array.from(options.querySelectorAll('button')),index=buttons.indexOf(document.activeElement);if(!buttons.length)return;event.preventDefault();buttons[index<0?0:Math.max(0,Math.min(buttons.length-1,index+(event.key==='ArrowDown'?1:-1)))].focus();}
+  });
+  overlay.addEventListener('click',event=>{if(!picker.contains(event.target))close();});
+  updateLabel();trigger.focus();
 }
 
 function publicationForm(object) {
