@@ -1,7 +1,8 @@
-import { client, PROJECT_URL } from './supabase-client.mjs';
+import { client, PROJECT_URL } from './public-supabase-client.mjs';
 
 const $ = id => document.getElementById(id);
 const grid = $('objects'), state = $('state'), search = $('search'), locationFilter = $('location');
+if (document.documentElement.dataset.embedded === 'true') document.querySelector('.brand').setAttribute('href','#collection');
 let objects = [], loading = false, firstLoad = true;
 const icon = '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 9h16M19 9c0 6-1 8-4 12-3 4-5 8-5 12 0 5 4 7 14 7s14-2 14-7c0-4-2-8-5-12-3-4-4-6-4-12M12 31c6 2 18 2 24 0"/></svg>';
 function showState(title, description, retry = false) {

@@ -7,7 +7,7 @@ const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;',
 const editable = role => ['Administrator','Registrar','Curator','Collection Manager','Conservator','Museum Staff'].includes(role);
 const STATUS = ['In storage','On display','On loan','Conservation','Needs inspection'];
 const ROLES = ['Administrator','Registrar','Curator','Collection Manager','Conservator','Museum Staff','Researcher'];
-const USER_NAV = [['dashboard','Dashboard'],['public','Public homepage'],['bidding','Bidding notices'],['inventory','Object inventory'],['locations','Locations'],['loans','Loans & movements'],['conservation','Conservation'],['reports','Reports'],['equipment','Equipment'],['settings','Settings']];
+const USER_NAV = [['dashboard','Dashboard'],['public','Public collection'],['bidding','Bidding notices'],['inventory','Object inventory'],['locations','Locations'],['loans','Loans & movements'],['conservation','Conservation'],['reports','Reports'],['equipment','Equipment'],['settings','Settings']];
 const RESEARCHER_NAV = USER_NAV.filter(([id])=>['dashboard','public','bidding','settings'].includes(id));
 const userNav = () => profile?.role==='Researcher' ? RESEARCHER_NAV : USER_NAV;
 const ADMIN_PAGES = ['index','users','approvals','objects','audit','reports','settings','equipment','bidding','public'];
@@ -58,7 +58,7 @@ function setUpSidebar() {
     const settings=records.settings?.[0]?.data; $('#wsn').textContent = settings?.name || 'City Museum';
   } else {
     const nav=userNav().map(([id,label])=>`<a href="#${id}" class="${page===id?'on':''}"><svg class="ic" viewBox="0 0 24 24">${ICONS[id]}</svg>${esc(label)}</a>`).join('');
-    $('#side').innerHTML=`<div class="logo"><svg class="ic" style="width:22px;height:22px" viewBox="0 0 24 24"><path d="M3 9 12 3l9 6M5 9v9M9 9v9M15 9v9M19 9v9M3 21h18"/></svg>MUSEION</div><div class="lab">${profile.role==='Researcher'?'Research workspace':'Collections workspace'}</div><nav>${nav}</nav>${canAdmin()?'<nav><a href="admin.html">Admin console</a></nav>':''}<nav><a href="index.html">Public collection ↗</a></nav><div class="sp"></div><div class="promo"><b>A place for every story.</b>Keep your collection connected, documented, and cared for.</div><div class="me">${esc(profile.full_name || user.email)}<small>${esc(profile.role)} · <a href="#" data-action="logout" style="color:#9fd3b6">Log out</a></small></div>`;
+    $('#side').innerHTML=`<div class="logo"><svg class="ic" style="width:22px;height:22px" viewBox="0 0 24 24"><path d="M3 9 12 3l9 6M5 9v9M9 9v9M15 9v9M19 9v9M3 21h18"/></svg>MUSEION</div><div class="lab">${profile.role==='Researcher'?'Research workspace':'Collections workspace'}</div><nav>${nav}</nav>${canAdmin()?'<nav><a href="admin.html">Admin console</a></nav>':''}<div class="sp"></div><div class="promo"><b>A place for every story.</b>Keep your collection connected, documented, and cared for.</div><div class="me">${esc(profile.full_name || user.email)}<small>${esc(profile.role)} · <a href="#" data-action="logout" style="color:#9fd3b6">Log out</a></small></div>`;
     $('#usr').textContent=`${profile.full_name || user.email} / ${profile.role}`;
     $('#crumb').textContent=`MUSEION / Collection management / ${userNav().find(([id])=>id===page)?.[1] || 'Dashboard'}`;
     $('#q').closest('label').style.display=profile.role==='Researcher'?'none':'';
@@ -82,7 +82,7 @@ function renderAdmin() {
 function biddingTable(events) {
   return table(['Bidding event','When','Venue','Status',...(canAdmin()?['Actions']:[])],events.slice().sort((a,b)=>String(a.event_at).localeCompare(String(b.event_at))).map(e=>[`${esc(e.title)}<small>${esc(e.details||'')}</small>`,esc(dt(e.event_at)),esc(e.venue||'—'),badge(e.status),...(canAdmin()?[btn('Edit','bidding-edit',e.id)]:[])]),'No upcoming bidding notices.');
 }
-function publicPage(){return head('Explore MUSEION','Public homepage','The same public collection visitors can see. No private bidding notices appear there.')+'<iframe id="public-home" src="index.html" title="Public collection homepage" style="width:100%;height:75vh;min-height:560px;border:1px solid var(--line);border-radius:10px;background:white"></iframe>';}
+function publicPage(){return head('Explore MUSEION','Public collection','Explore the same collection shared with visitors without leaving your dashboard.')+'<iframe id="public-home" src="index.html?embedded=1#collection" title="Public collection homepage" style="width:100%;height:75vh;min-height:560px;border:1px solid var(--line);border-radius:10px;background:white"></iframe>';}
 function biddingPage(){
   const events=records.bidding_events||[], list=canAdmin()?events:events.filter(e=>new Date(e.event_at)>=new Date());
   return head('Members only','Bidding notices','Only signed-in museum members can see these announcements. This page does not accept bids.',canAdmin()?btn('Add notice','bidding-add','',true):'')+panel('Museum bidding notices',biddingTable(list));
