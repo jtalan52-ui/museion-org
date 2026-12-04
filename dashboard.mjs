@@ -8,6 +8,10 @@ const editable = role => ['Administrator','Registrar','Curator','Collection Mana
 const STATUS = ['In storage','On display','On loan','Conservation','Needs inspection'];
 const ROLES = ['Administrator','Registrar','Curator','Collection Manager','Conservator','Museum Staff','Researcher'];
 const USER_NAV = [['dashboard','Dashboard'],['public','Public homepage'],['bidding','Bidding notices'],['inventory','Object inventory'],['locations','Locations'],['loans','Loans & movements'],['conservation','Conservation'],['reports','Reports'],['equipment','Equipment'],['settings','Settings']];
+const RESEARCHER_NAV = USER_NAV.filter(([id])=>['dashboard','public','bidding','settings'].includes(id));
+const userNav = () => profile?.role==='Researcher' ? RESEARCHER_NAV : USER_NAV;
+const ADMIN_PAGES = ['index','users','approvals','objects','audit','reports','settings','equipment','bidding','public'];
+const allowedPages = () => admin ? ADMIN_PAGES : userNav().map(([id])=>id);
 const ICONS = {public:'<path d="M3 10 12 3l9 7M5 9v11h14V9M9 20v-7h6v7"/>',bidding:'<path d="m4 20 8-8M9 4l7 7M12 3l8 8M3 20h10"/>',dashboard:'<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/>',inventory:'<path d="M21 8 12 3 3 8v8l9 5 9-5zM3 8l9 5 9-5M12 13v8"/>',locations:'<path d="M12 21s7-6 7-11a7 7 0 0 0-14 0c0 5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/>',loans:'<path d="M4 8h15l-4-4M20 16H5l4 4"/>',conservation:'<path d="M12 3 4 6v6c0 5 4 8 8 9 4-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/>',reports:'<path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h6M9 17h6"/>',settings:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>',equipment:'<path d="M3 7h18v14H3zM8 7V4h8v3M3 12h18"/>'};
 let user, profile, records = {}, channel, timer, debounce, busy = false, loading = false, rerun = false, disposed = false;
 let page = admin ? 'index' : 'dashboard';
@@ -53,10 +57,11 @@ function setUpSidebar() {
     $('#mav').textContent = $('#tav').textContent = initials; $('#mnm').textContent = profile.full_name || user.email; $('#mrl').textContent = profile.role;
     const settings=records.settings?.[0]?.data; $('#wsn').textContent = settings?.name || 'City Museum';
   } else {
-    const nav=USER_NAV.map(([id,label])=>`<a href="#${id}" class="${page===id?'on':''}"><svg class="ic" viewBox="0 0 24 24">${ICONS[id]}</svg>${esc(label)}</a>`).join('');
-    $('#side').innerHTML=`<div class="logo"><svg class="ic" style="width:22px;height:22px" viewBox="0 0 24 24"><path d="M3 9 12 3l9 6M5 9v9M9 9v9M15 9v9M19 9v9M3 21h18"/></svg>MUSEION</div><div class="lab">Collections workspace</div><nav>${nav}</nav>${canAdmin()?'<nav><a href="admin.html">Admin console</a></nav>':''}<nav><a href="index.html">Public collection ↗</a></nav><div class="sp"></div><div class="promo"><b>A place for every story.</b>Keep your collection connected, documented, and cared for.</div><div class="me">${esc(profile.full_name || user.email)}<small>${esc(profile.role)} · <a href="#" data-action="logout" style="color:#9fd3b6">Log out</a></small></div>`;
+    const nav=userNav().map(([id,label])=>`<a href="#${id}" class="${page===id?'on':''}"><svg class="ic" viewBox="0 0 24 24">${ICONS[id]}</svg>${esc(label)}</a>`).join('');
+    $('#side').innerHTML=`<div class="logo"><svg class="ic" style="width:22px;height:22px" viewBox="0 0 24 24"><path d="M3 9 12 3l9 6M5 9v9M9 9v9M15 9v9M19 9v9M3 21h18"/></svg>MUSEION</div><div class="lab">${profile.role==='Researcher'?'Research workspace':'Collections workspace'}</div><nav>${nav}</nav>${canAdmin()?'<nav><a href="admin.html">Admin console</a></nav>':''}<nav><a href="index.html">Public collection ↗</a></nav><div class="sp"></div><div class="promo"><b>A place for every story.</b>Keep your collection connected, documented, and cared for.</div><div class="me">${esc(profile.full_name || user.email)}<small>${esc(profile.role)} · <a href="#" data-action="logout" style="color:#9fd3b6">Log out</a></small></div>`;
     $('#usr').textContent=`${profile.full_name || user.email} / ${profile.role}`;
-    $('#crumb').textContent=`MUSEION / Collection management / ${USER_NAV.find(([id])=>id===page)?.[1] || 'Dashboard'}`;
+    $('#crumb').textContent=`MUSEION / Collection management / ${userNav().find(([id])=>id===page)?.[1] || 'Dashboard'}`;
+    $('#q').closest('label').style.display=profile.role==='Researcher'?'none':'';
     const museum=records.settings?.[0]?.data?.name; if(museum) $('.top .m').firstChild.textContent=museum;
   }
 }
@@ -105,6 +110,7 @@ function settingsInfo() { const s=records.settings?.[0]?.data || {}; return `<di
 function renderUser() {
   const objs=records.objects||[], req=records.requests||[], reports=records.reports||[], locations=records.locations||[], n=pending(), att=objs.filter(o=>['Needs inspection','Conservation'].includes(o.status));
   const add=editable(profile.role)?btn('Add object','object-add','',true):'';
+  if (page==='dashboard' && profile.role==='Researcher') return head('Research workspace','Welcome to MUSEION','Explore the public collection and see notices for signed-in members.',btn('Explore public collection','navigate','public',true)+btn('Bidding notices','navigate','bidding'))+panel('Upcoming bidding notices',biddingTable((records.bidding_events||[]).filter(e=>e.status==='scheduled'&&new Date(e.event_at)>=new Date()).slice(0,5)))+panel('Your account','<p class="empty" style="padding:20px">View your account details and any role request in Settings. Collection management tools become available when an administrator approves an appropriate role.</p>');
   if (page==='public') return publicPage();
   if (page==='bidding') return biddingPage();
   if (page==='dashboard') return head('Private workspace','Dashboard','Your assigned objects and personal requests. Administrators can oversee the collection.',btn('Export inventory','export-objects')+add)+stats([['Total objects',objs.length,'In the collection'],['On display',count('On display'),'Currently in galleries'],['On loan',count('On loan'),'Outside the museum'],['Needs attention',att.length,'Conservation or inspection']])+`<div class="two">${panel('Your collection, at a glance',`<div style="padding:14px">${[...new Set(objs.map(o=>o.collection||'Unassigned'))].sort().map(c=>`<div class="row"><span>${esc(c)}</span><b>${objs.filter(o=>(o.collection||'Unassigned')===c).length}</b></div>`).join('') || '<p>No collections recorded yet.</p>'}</div>`)}${panel('Needs your attention',`<div style="padding:14px"><div class="row"><span>Objects needing attention</span><b>${att.length}</b></div><div class="row"><span>Requests awaiting approval</span><b>${n.length}</b></div><div class="row"><span>Location details missing</span><b>${objs.filter(o=>!o.location).length}</b></div></div>`)}</div>`+panel('Upcoming bidding notices',biddingTable((records.bidding_events||[]).filter(e=>e.status==='scheduled'&&new Date(e.event_at)>=new Date()).slice(0,5)))+objectPanel(objs.slice(0,10),'Recent object inventory');
@@ -114,7 +120,7 @@ function renderUser() {
   if (page==='conservation') { const related=req.filter(r=>/conservation|condition/i.test(r.type)), history=records.object_condition_records||[]; return head('Collection care','Conservation','Monitor condition, prioritize care, and document treatment requests.',editable(profile.role)?btn('Record condition','condition-add')+btn('New assessment request','care-request','',true):'')+stats([['In conservation',count('Conservation'),'Under treatment'],['Needs inspection',count('Needs inspection'),'Awaiting assessment'],['Treatment requests',related.filter(r=>r.status==='pending').length,'Awaiting review'],['Other objects',objs.length-att.length,'Not flagged for care']])+objectPanel(att,'Objects needing care')+panel('Condition history',table(['Date','Object','Condition','Notes'],history.slice().reverse().map(h=>[esc(dt(h.recorded_at)),esc(h.object_id),esc(h.condition),esc(h.notes||'—')]),'No condition assessments recorded.'))+panel('Care requests',table(['Type','Title / documentation','Requested by','Status','Actions'],requestRows(related),'No care requests.')); }
   if (page==='reports') return head('Collection insights','Reports','Create report entries and download current collection data. Downloads are not historical snapshots; loan and care reports are status-based object lists.',btn('Create report','report-add','',true))+stats([['Saved reports',reports.length,'In this workspace'],['Pending approvals',n.length,'Across all requests'],['Objects in scope',objs.length,'In the collection'],['Locations',new Set(objs.map(o=>o.location).filter(Boolean)).size,'Tracked']])+panel('Report register',table(['Report','Created by','Period','Status','Created',''],reportRows(reports),'No reports have been created.'));
   if (page==='equipment') return head('Museum operations','Equipment','The equipment register is available to administrators only.')+panel('Equipment','<p class="empty" style="padding:20px">Contact an administrator about museum equipment.</p>');
-  if (page==='settings') return head('Personal workspace','Settings','Your profile and account security.')+panel('Personal profile',`<div style="padding:16px"><div class="row"><b>Full name</b><span>${esc(profile.full_name||'—')}</span></div><div class="row"><b>Email address</b><span>${esc(profile.email||user.email||'—')}</span></div><div class="row"><b>Account role</b><span>${esc(profile.role)}</span></div>${(records.role_requests||[]).map(r=>`<div class="row"><b>Role request: ${esc(r.requested_role)}</b><span>${esc(r.status)}</span></div>`).join('')}<div class="row"><b>Collection access</b><span>${esc(profile.access||'—')}</span></div><p class="sub">Your role is managed by your museum administrator. Your workspace contains objects assigned to you; the collection access label is informational.</p><p><a href="reset.html">Reset password</a></p></div>`);
+  if (page==='settings') return head('Personal workspace','Settings','Your profile and account security.')+panel('Personal profile',`<div style="padding:16px"><div class="row"><b>Full name</b><span>${esc(profile.full_name||'—')}</span></div><div class="row"><b>Email address</b><span>${esc(profile.email||user.email||'—')}</span></div><div class="row"><b>Account role</b><span>${esc(profile.role)}</span></div>${(records.role_requests||[]).map(r=>`<div class="row"><b>Role request: ${esc(r.requested_role)}</b><span>${esc(r.status)}</span></div>`).join('')}${profile.role==='Researcher'?'':`<div class="row"><b>Collection access</b><span>${esc(profile.access||'—')}</span></div>`}<p class="sub">${profile.role==='Researcher'?'Your role is managed by your museum administrator. Explore the public collection and member notices from this workspace.':'Your role is managed by your museum administrator. Your workspace contains objects assigned to you; the collection access label is informational.'}</p><p><a href="reset.html">Reset password</a></p></div>`);
   return '';
 }
 function render() {
@@ -136,12 +142,13 @@ async function refresh() {
   try {
     const own=await client.from('profiles').select('id,auth_id,full_name,email,role,status,access').eq('auth_id',user.id).maybeSingle(); if(own.error) throw own.error;
     if (!own.data||own.data.status!=='Active') { disposed=true; await client.auth.signOut(); location.replace('login.html'); return; }
-    profile=own.data; if(admin&&!canAdmin()){ location.replace('inventory.html'); return; }
-    const names=['objects','requests','reports','object_movements','object_condition_records','object_publications','bidding_events','role_requests']; if(admin) names.push('assets','settings','locations','profiles','audit_log');
+    const oldRole=profile.role; profile=own.data; if(oldRole!==profile.role){document.querySelectorAll('.dash-overlay').forEach(el=>el.remove());records={};if(!allowedPages().includes(page))page=admin?'index':'dashboard';}
+    if(admin&&!canAdmin()){ location.replace('inventory.html'); return; }
+    const names=profile.role==='Researcher'&&!admin?['bidding_events','role_requests']:['objects','requests','reports','object_movements','object_condition_records','object_publications','bidding_events','role_requests']; if(admin) names.push('assets','settings','locations','profiles','audit_log');
     const fields={objects:'id,name,detail,collection,location,status,condition,updated_at,history',assets:'id,asset_code,name,description,condition,status,asset_kind',requests:'id,type,title,note,object_data,object_id,requested_by,status,priority,created_at',reports:'id,name,created_by,period,status,created_at',settings:'id,data,updated_at',object_publications:'object_id,custodian_id,visible,public_name,public_description,public_location,updated_at,photo_path,photo_shared',object_movements:'id,object_id,from_location,to_location,reason,moved_at',object_condition_records:'id,object_id,condition,notes,recorded_at',locations:'id,name,floor_or_wing',profiles:'id,auth_id,full_name,email,username,role,status,access,last_active',bidding_events:'id,title,details,event_at,venue,status,created_by',role_requests:'id,profile_id,requested_role,status,created_at',audit_log:'id,event,target,category,user_name,ip,result,created_at'};
     const result=await Promise.all(names.map(name=>getRows(name,fields[name],name==='object_publications'?'object_id':'id'))); records=Object.fromEntries(names.map((name,i)=>[name,result[i]]));
     if(admin){const result=await client.rpc('active_presence_count');presenceCount=result.error?null:result.data;}
-    records.requests.sort((a,b)=>String(b.created_at).localeCompare(String(a.created_at))); records.reports.sort((a,b)=>String(b.created_at).localeCompare(String(a.created_at))); if(records.audit_log) records.audit_log.sort((a,b)=>String(b.created_at).localeCompare(String(a.created_at)));
+    records.requests?.sort((a,b)=>String(b.created_at).localeCompare(String(a.created_at))); records.reports?.sort((a,b)=>String(b.created_at).localeCompare(String(a.created_at))); if(records.audit_log) records.audit_log.sort((a,b)=>String(b.created_at).localeCompare(String(a.created_at)));
     render(); dataFresh=true; updateConnection();
   } catch(e){dataFresh=false;updateConnection();message(`Unable to refresh shared data: ${e.message || 'Please try again.'} Displayed data may be out of date.`,true);} finally {loading=false;if(rerun){rerun=false;setTimeout(refresh,0);}}
 }
@@ -176,10 +183,10 @@ function objectForm(object) {
 }
 function assignHolderForm(object) {
   if(!canAdmin())return;
-  const current=publicationFor(object), profiles=records.profiles||[], eligible=profiles.filter(p=>p.status==='Active'&&p.auth_id);
+  const current=publicationFor(object), profiles=records.profiles||[], eligible=profiles.filter(p=>p.status==='Active'&&p.auth_id&&editable(p.role));
   const label=p=>`${p.full_name||p.email||p.username||'Unnamed user'}${p.email&&p.full_name?` · ${p.email}`:''} (${p.role})`;
   const overlay=dialog('Assign item holder',[
-    {key:'holder',label:'Assigned holder — changing this makes the item private',type:'hidden',value:current?.custodian_id||''}
+    {key:'holder',label:'Assigned holder (active collection staff) — changing this makes the item private',type:'hidden',value:current?.custodian_id||''}
   ],async v=>{
     const chosen=v.holder||null;
     if((current?.custodian_id||null)!==chosen&&!confirm('Changing the assigned holder will hide this item from the public. Continue?'))throw new Error('No changes were made.');
@@ -317,6 +324,7 @@ async function action(name,id) {
   try {
     if(name==='navigate'){location.hash=id;return;}
     if(name==='logout'){try{await client.rpc('leave_presence',{p_tab_id:tabId});}catch(_){}const {error}=await client.auth.signOut();if(error){await heartbeat();throw error;}disposed=true;clearInterval(timer);clearInterval(presenceTimer);if(channel)client.removeChannel(channel);location.replace('login.html');return;}
+    if(profile.role==='Researcher')return;
     if(name==='object-add')return objectForm();
     if(name==='object-edit'&&object)return objectForm(object);
     if(name==='holder-assign'&&object)return assignHolderForm(object);
@@ -340,7 +348,7 @@ async function action(name,id) {
     if((name==='request-approve'||name==='request-changes')&&req&&canAdmin()){
       const create=name==='request-approve'&&req.type==='New accession record';
       if(!confirm(create?'Approve this request and create the collection object?':`Mark this request as ${name==='request-approve'?'approved':'changes requested'}? This updates the request status only.`))return;
-      if(create){const {data,error}=await client.rpc('approve_object_request',{request_id:req.id});if(error)throw error;message(`Request approved and object ${data} created. An active requester is assigned as holder; otherwise assign one from the object inventory.`);}
+      if(create){const {data,error}=await client.rpc('approve_object_request',{request_id:req.id});if(error)throw error;message(`Request approved and object ${data} created. An active collection staff requester is assigned as holder; otherwise assign one from the object inventory.`);}
       else {await checked(client.from('requests').update({status:name==='request-approve'?'approved':'changes'}).eq('id',req.id).eq('status','pending').select('id'),'This request has already changed. Refresh and try again.');message('Request status updated.');}
       await refresh();return;
     }
@@ -357,8 +365,8 @@ document.addEventListener('click',e=>{
   const nav=e.target.closest('[data-go]');if(nav){e.preventDefault();location.hash=nav.dataset.go;}
 });
 if(admin){$('#lo').addEventListener('click',e=>{e.preventDefault();action('logout','');});$('#bell').addEventListener('click',()=>{const p=$('#bp');p.innerHTML=`<a href="#approvals" data-go="approvals"><b>${pending().length+(records.role_requests||[]).filter(r=>r.status==='pending').length} pending approval(s)</b><br><small>Review requests</small></a>`;p.hidden=!p.hidden;});}
-window.addEventListener('hashchange',()=>{const allowed=admin?['index','users','approvals','objects','audit','reports','settings','equipment','bidding','public']:USER_NAV.map(x=>x[0]);const next=location.hash.slice(1);page=allowed.includes(next)?next:(admin?'index':'dashboard');document.body.classList.remove('nav');render();});
-const topSearch=admin?$('#gs'):$('#q');topSearch.addEventListener('keydown',e=>{if(e.key!=='Enter')return;e.preventDefault();const value=topSearch.value;page=admin?'objects':'inventory';if(location.hash!==`#${page}`){location.hash=page;setTimeout(()=>{const f=$('#dash-filter');if(f){f.value=value;f.dispatchEvent(new Event('input'));f.focus();}},0);}else{render();const f=$('#dash-filter');if(f){f.value=value;f.dispatchEvent(new Event('input'));f.focus();}}});
+window.addEventListener('hashchange',()=>{const allowed=allowedPages();const next=location.hash.slice(1);page=allowed.includes(next)?next:(admin?'index':'dashboard');document.body.classList.remove('nav');render();});
+const topSearch=admin?$('#gs'):$('#q');topSearch.addEventListener('keydown',e=>{if(e.key!=='Enter')return;e.preventDefault();if(!admin&&profile?.role==='Researcher')return;const value=topSearch.value;page=admin?'objects':'inventory';if(location.hash!==`#${page}`){location.hash=page;setTimeout(()=>{const f=$('#dash-filter');if(f){f.value=value;f.dispatchEvent(new Event('input'));f.focus();}},0);}else{render();const f=$('#dash-filter');if(f){f.value=value;f.dispatchEvent(new Event('input'));f.focus();}}});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){heartbeat();scheduleRefresh();}});
 client.auth.onAuthStateChange(event=>{if(event==='SIGNED_OUT')setTimeout(()=>{if(!disposed)location.replace('login.html');},0);});
 async function init(){
@@ -368,7 +376,7 @@ async function init(){
     const own=await client.from('profiles').select('id,auth_id,full_name,email,role,status,access').eq('auth_id',user.id).maybeSingle();if(own.error)throw own.error;
     profile=own.data;if(!profile||profile.status!=='Active'){await client.auth.signOut();location.replace('login.html');return;}
     if(admin&&!canAdmin()){location.replace('inventory.html');return;}
-    const allowed=admin?['index','users','approvals','objects','audit','reports','settings','equipment','bidding','public']:USER_NAV.map(x=>x[0]);if(allowed.includes(location.hash.slice(1)))page=location.hash.slice(1);
+    const allowed=allowedPages();if(allowed.includes(location.hash.slice(1)))page=location.hash.slice(1);
     await heartbeat();await refresh();subscribe();presenceTimer=setInterval(heartbeat,45000);
   }catch(e){connection('Not connected');message(`Unable to load dashboard: ${e.message||'Please refresh and try again.'}`,true);}
 }
