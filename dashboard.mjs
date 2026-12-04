@@ -156,6 +156,7 @@ function dialog(title, fields, onSave, submitLabel='Save') {
   document.body.appendChild(overlay); const form=overlay.querySelector('form'); overlay.querySelector('[data-dialog-close]').onclick=()=>overlay.remove(); overlay.addEventListener('click',e=>{if(e.target===overlay)overlay.remove();});
   form.onsubmit=async e=>{e.preventDefault();if(busy)return;busy=true;const submit=form.querySelector('button[type=submit],button:not([type])');if(submit)submit.disabled=true;try{const values=Object.fromEntries(new FormData(form));const notice=await onSave(values);overlay.remove();message(notice||'Saved to Supabase.');await refresh();}catch(error){overlay.querySelector('.dash-error').textContent=error.message||'Unable to save.';}finally{busy=false;if(submit)submit.disabled=false;}};
   overlay.querySelector('input:not([type=hidden]),select,textarea')?.focus();
+  return overlay;
 }
 async function checked(query, none='The record changed or you no longer have permission. Refresh and try again.') { const {data,error}=await query;if(error)throw error;if(!data?.length)throw new Error(none);return data; }
 function objectForm(object) {
@@ -176,15 +177,33 @@ function objectForm(object) {
 function assignHolderForm(object) {
   if(!canAdmin())return;
   const current=publicationFor(object), eligible=(records.profiles||[]).filter(p=>p.status==='Active'&&p.auth_id);
-  dialog('Assign item holder',[
-    {key:'holder',label:'Assigned holder — changing this makes the item private',value:current?.custodian_id||'',options:[{value:'',label:'No holder assigned'},...eligible.map(p=>({value:p.id,label:`${p.full_name||p.email} (${p.role})`}))]}
+  const label=p=>`${p.full_name||p.email||p.username||'Unnamed user'}${p.email&&p.full_name?` · ${p.email}`:''} (${p.role})`;
+  const overlay=dialog('Assign item holder',[
+    {key:'holder_search',label:'Search users by name, username, email or role',type:'search'},
+    {key:'holder',label:'Assigned holder — changing this makes the item private',value:current?.custodian_id||'',options:[{value:'',label:'No holder assigned'},...eligible.map(p=>({value:p.id,label:label(p)}))]}
   ],async v=>{
     const chosen=v.holder||null;
     if((current?.custodian_id||null)!==chosen&&!confirm('Changing the assigned holder will hide this item from the public. Continue?'))throw new Error('No changes were made.');
     const {error}=await client.rpc('assign_object_holder',{p_object_id:object.id,p_holder_id:chosen});if(error)throw error;
     return 'Holder assignment saved. Only the assigned holder can choose to share the object.';
   });
+  const search=overlay.querySelector('[name=holder_search]'), select=overlay.querySelector('[name=holder]');
+  const status=document.createElement('p'); status.className='sub'; status.setAttribute('role','status'); select.after(status);
+  function filterHolders(){
+    const query=search.value.trim().toLocaleLowerCase(), selected=select.value;
+    const matches=eligible.filter(p=>[p.full_name,p.username,p.email,p.role].some(value=>String(value||'').toLocaleLowerCase().includes(query)));
+    const selectedPerson=eligible.find(p=>p.id===selected);
+    select.replaceChildren(new Option('No holder assigned',''));
+    if(selectedPerson&&!matches.includes(selectedPerson))select.add(new Option(`${label(selectedPerson)} — current selection`,selectedPerson.id));
+    for(const person of matches)select.add(new Option(label(person),person.id));
+    select.value=selectedPerson?selectedPerson.id:'';
+    status.textContent=matches.length?`${matches.length} matching ${matches.length===1?'user':'users'}. Choose a holder from the list.`:'No matching users. Clear the search to see all users.';
+  }
+  search.addEventListener('input',filterHolders);
+  search.addEventListener('keydown',event=>{if(event.key==='Enter')event.preventDefault();});
+  filterHolders();
 }
+
 function publicationForm(object) {
   const publication=publicationFor(object); if(!publication||publication.custodian_id!==profile.id)return;
   dialog('Public sharing — review before publishing',[
